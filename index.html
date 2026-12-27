@@ -2126,7 +2126,53 @@
         ];
         function loadRoutines() { try { return JSON.parse(localStorage.getItem(ROUTINE_KEY)) || []; } catch (e) { return []; } }
         function saveRoutines(r) { try { localStorage.setItem(ROUTINE_KEY, JSON.stringify(r)); } catch (e) {} }
-        function allRoutines() { return [...loadRoutines(), ...BUILTIN_ROUTINES]; }
+        // テンプレート（内蔵ルーティン）の非表示: 端末ごとにlocalStorageへ保存。復元もここから。
+        const HIDDEN_TPL_KEY = 'workout_hidden_templates_v1';
+        function loadHiddenTemplates() { try { return JSON.parse(localStorage.getItem(HIDDEN_TPL_KEY)) || []; } catch (e) { return []; } }
+        function saveHiddenTemplates(ids) { try { localStorage.setItem(HIDDEN_TPL_KEY, JSON.stringify(ids)); } catch (e) {} }
+        function hideTemplate(id) {
+            const r = BUILTIN_ROUTINES.find(x => x.id === id);
+            if (!confirm(`テンプレート「${r ? r.name : ''}」を一覧から消しますか？\n（あとで「非表示のテンプレートを戻す」から復元できます）`)) return;
+            const ids = loadHiddenTemplates();
+            if (!ids.includes(id)) { ids.push(id); saveHiddenTemplates(ids); }
+            renderRoutineList();
+            showToast('テンプレートを非表示にしました');
+        }
+        function restoreTemplates() {
+            saveHiddenTemplates([]);
+            renderRoutineList();
+            showToast('テンプレートをすべて戻しました');
+        }
+        // 「全身映えパンプ」: 本人アカウントでログインした端末に一度だけ自分のルーティンとして追加する。
+        // 他のアカウント（両親など）には追加されず、削除したあとは自動で復活しない。
+        const SEED_PUMP_KEY = 'workout_seed_pump_v1';
+        function seedPumpRoutineIfNeeded() {
+            try {
+                if (localStorage.getItem(SEED_PUMP_KEY)) return;
+                const email = (typeof sbUser !== 'undefined' && sbUser && sbUser.email) ? String(sbUser.email).toLowerCase() : '';
+                if (email !== 'taichi.lr5v@gmail.com') return;
+                const rs = loadRoutines();
+                if (!rs.some(r => r.name === '全身映えパンプ')) {
+                    rs.unshift({ id: 'r_pump_20261227', name: '全身映えパンプ', items: [
+                        { name: 'バーベル ベンチプレス', sets: 3, reps: 10, rest: 90 },
+                        { name: 'インクライン ダンベルプレス', sets: 3, reps: 12, rest: 90 },
+                        { name: 'スタンディング マルチ フライト', sets: 3, reps: 15, rest: 90 },
+                        { name: 'プレートロード式ラットプルダウン', sets: 3, reps: 12, rest: 90 },
+                        { name: 'シーテッド ロー', sets: 2, reps: 12, rest: 90 },
+                        { name: 'ダンベル サイドレイズ', sets: 4, reps: 20, rest: 90 },
+                        { name: 'ダンベル ショルダープレス', sets: 2, reps: 12, rest: 90 },
+                        { name: 'バイセップスカール', sets: 3, reps: 12, rest: 90 },
+                        { name: 'ケーブル プレスダウン', sets: 3, reps: 15, rest: 90 },
+                        { name: 'アブドミナル', sets: 3, reps: 15, rest: 90 } ] });
+                    saveRoutines(rs);
+                }
+                localStorage.setItem(SEED_PUMP_KEY, '1');
+            } catch (e) {}
+        }
+        function allRoutines() {
+            const hidden = loadHiddenTemplates();
+            return [...loadRoutines(), ...BUILTIN_ROUTINES.filter(r => !hidden.includes(r.id))];
+        }
         function routineCats(r) {
             const cats = [];
             r.items.forEach(it => { const o = defaultExercises.find(e => e.name === it.name); if (o && !cats.includes(o.category)) cats.push(o.category); });
@@ -2143,12 +2189,16 @@
                         <div class="rmeta">${routineCats(r)} / ${r.items.length}種目</div>
                     </div>
                     <button class="action-icon-btn accent" onclick="startRoutine('${r.id}')">開始</button>
-                    ${r.builtin ? '' : `<button class="action-icon-btn" onclick="openRoutineEditor('${r.id}')">編集</button><button class="action-icon-btn danger" onclick="deleteRoutine('${r.id}')">削除</button>`}
-                </div>`).join('');
+                    ${r.builtin ? `<button class="action-icon-btn danger" onclick="hideTemplate('${r.id}')">削除</button>` : `<button class="action-icon-btn" onclick="openRoutineEditor('${r.id}')">編集</button><button class="action-icon-btn danger" onclick="deleteRoutine('${r.id}')">削除</button>`}
+                </div>`).join('')
+                + (rs.length === 0 ? '<div style="color:var(--text-sub); font-size:0.85rem; padding:8px 2px;">ルーティンはありません。「＋ 新規作成」から作れます。</div>' : '')
+                + (loadHiddenTemplates().length > 0 ? `<div style="text-align:center; margin-top:4px;"><button class="action-icon-btn" onclick="restoreTemplates()">非表示のテンプレートを戻す（${loadHiddenTemplates().length}件）</button></div>` : '');
             const todayBtn = document.getElementById('routineSaveTodayBtn');
             if (todayBtn) todayBtn.style.display = (workoutLogs[currentDayStr] || []).length > 0 ? '' : 'none';
         }
         function deleteRoutine(id) {
+            const r = loadRoutines().find(x => x.id === id);
+            if (!confirm(`ルーティン「${r ? r.name : ''}」を削除しますか？`)) return;
             saveRoutines(loadRoutines().filter(r => r.id !== id));
             renderRoutineList();
             showToast('ルーティンを削除しました');
@@ -5418,6 +5468,7 @@
             syncUnitOptions();
             swapPresetButtons();
             applyHowtoUnit();
+            seedPumpRoutineIfNeeded();
             renderRoutineList();
             renderStreak();
             renderRpeChips();
