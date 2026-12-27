@@ -2146,8 +2146,30 @@
         // 「全身映えパンプ」: 本人アカウントでログインした端末に一度だけ自分のルーティンとして追加する。
         // 他のアカウント（両親など）には追加されず、削除したあとは自動で復活しない。
         const SEED_PUMP_KEY = 'workout_seed_pump_v1';
+        // ルーティンの種目名を現在のマスター名へ解決する（リネーム済み種目でもスキップされないように）
+        function resolveExerciseName(name) {
+            const list = (typeof defaultExercises !== 'undefined' && Array.isArray(defaultExercises)) ? defaultExercises : [];
+            if (list.some(e => e.name === name)) return name;
+            const norm = x => String(x).replace(/[\s　]/g, '');
+            const n = norm(name);
+            let hit = list.find(e => norm(e.name) === n);
+            if (hit) return hit.name;
+            const stripped = n.replace(/^(バーベル|ダンベル|ケーブル|マシン)/, '');
+            hit = list.find(e => norm(e.name) === stripped)
+               || list.filter(e => norm(e.name).includes(stripped) || stripped.includes(norm(e.name)))
+                      .sort((a, b) => norm(a.name).length - norm(b.name).length)[0];
+            return hit ? hit.name : null;
+        }
         function seedPumpRoutineIfNeeded() {
             try {
+                // シード済み端末でも種目名を現在のマスター名へ直す（マイグレーション）
+                const existing = loadRoutines();
+                let migrated = false;
+                existing.forEach(r => {
+                    if (r.id !== 'r_pump_20261227' && r.name !== '全身映えパンプ') return;
+                    r.items.forEach(it => { const rn = resolveExerciseName(it.name); if (rn && rn !== it.name) { it.name = rn; migrated = true; } });
+                });
+                if (migrated) saveRoutines(existing);
                 if (localStorage.getItem(SEED_PUMP_KEY)) return;
                 const email = (typeof sbUser !== 'undefined' && sbUser && sbUser.email) ? String(sbUser.email).toLowerCase() : '';
                 if (email !== 'taichi.lr5v@gmail.com') return;
@@ -2217,8 +2239,13 @@
             if (!activeRoutine) return;
             const it = activeRoutine.items[activeRoutine.idx];
             const sel = document.getElementById('exerciseSelect');
-            const has = [...sel.options].some(o => o.value === it.name);
-            if (!has) { showToast(`種目「${it.name}」がマスターにありません。次へ進みます`); advanceRoutine(); return; }
+            const resolved = resolveExerciseName(it.name);
+            if (!resolved) { showToast(`種目「${it.name}」がマスターにありません。次へ進みます`); advanceRoutine(); return; }
+            it.name = resolved;
+            if (![...sel.options].some(o => o.value === it.name)) {
+                // カテゴリフィルタで選択肢から外れている場合は「全て」に戻してから選ぶ
+                if (typeof filterWorkoutCat === 'function') filterWorkoutCat('全て');
+            }
             sel.value = it.name;
             if (typeof syncPickerDisplay === 'function') syncPickerDisplay();
             onExerciseChange();
