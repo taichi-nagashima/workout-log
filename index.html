@@ -8,20 +8,20 @@
     <meta name="apple-mobile-web-app-title" content="筋トレ記録">
     <title>筋トレ記録</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0a0a0b">
+    <meta name="theme-color" content="#F2F2F7">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <script>
         // テーマ初期化（CSS適用前に保存済みテーマを反映する）
         (function() {
-            var t = 'editorial';
+            var t = 'ios';
             try {
                 var saved = localStorage.getItem('workout_theme_v1');
-                if (['kinetic', 'tactile', 'editorial', 'senior'].indexOf(saved) >= 0) t = saved;
+                if (['kinetic', 'tactile', 'editorial', 'senior', 'ios'].indexOf(saved) >= 0) t = saved;
             } catch (e) {}
             document.documentElement.setAttribute('data-theme', t);
             var metaTheme = document.querySelector('meta[name="theme-color"]');
-            if (metaTheme) metaTheme.setAttribute('content', { kinetic: '#0a0a0b', tactile: '#0a0a0b', editorial: '#eae8e1', senior: '#fffef7' }[t] || '#000000');
+            if (metaTheme) metaTheme.setAttribute('content', { kinetic: '#0a0a0b', tactile: '#0a0a0b', editorial: '#eae8e1', senior: '#fffef7', ios: '#F2F2F7' }[t] || '#000000');
         })();
     </script>
     <script>
@@ -1725,6 +1725,11 @@
             <button class="record-skip-btn" style="width:100%; padding:13px; margin-bottom:22px;" onclick="openHowtoModal()">📖 使い方を見る</button>
             <span class="section-label">🎨 テーマ（デザイン）</span>
             <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:22px;">
+                <button class="theme-opt" data-theme-opt="ios" onclick="setTheme('ios')">
+                    <span class="dots"><span class="dot" style="background:#F2F2F7; border:1px solid #D1D1D6;"></span><span class="dot" style="background:#007AFF;"></span><span class="dot" style="background:#34C759;"></span></span>
+                    <span><span class="tname">iOS Native</span><span class="tdesc">iPhone標準の配色。ライト/ダークは端末設定に自動で追従</span></span>
+                    <span class="check">✓</span>
+                </button>
                 <button class="theme-opt" data-theme-opt="editorial" onclick="setTheme('editorial')">
                     <span class="dots"><span class="dot" style="background:#eae8e1; border:1px solid #c9c6bc;"></span><span class="dot" style="background:#d9381e;"></span><span class="dot" style="background:#181816;"></span></span>
                     <span><span class="tname">Raw Editorial Log</span><span class="tdesc">紙のトレーニング日誌風。紙色×インク黒×朱赤のライトテーマ</span></span>
@@ -1834,7 +1839,7 @@
                         <div class="mock-theme"><span class="sw" style="background:#C23B22;"></span><span>Raw Editorial Log</span></div>
                         <div class="mock-theme"><span class="sw" style="background:#CCFF00;"></span><span>Kinetic Club</span></div>
                         <div class="redmark"><div class="mock-theme"><span class="sw" style="background:#1D4ED8;"></span><span>シンプル（文字が大きい）</span></div></div></div>
-                    <p class="howto-cap">設定の「テーマ」から4種類のデザインを選べます。文字を大きくしたいときは「シンプル」がおすすめです。この使い方の画面も、選んだデザインに合わせて変わります。</p>
+                    <p class="howto-cap">設定の「テーマ」から5種類のデザインを選べます。文字を大きくしたいときは「シンプル」がおすすめです。この使い方の画面も、選んだデザインに合わせて変わります。</p>
                 </div>
             </div>
             <a class="howto-more" href="guide.html">さらに詳しく（詳しい使い方ページ）→</a>
@@ -5062,7 +5067,7 @@
         function setTheme(t) {
             document.documentElement.setAttribute('data-theme', t);
             const metaTheme2 = document.querySelector('meta[name="theme-color"]');
-            if (metaTheme2) metaTheme2.setAttribute('content', { kinetic: '#0a0a0b', tactile: '#0a0a0b', editorial: '#eae8e1', senior: '#fffef7' }[t] || '#000000');
+            if (metaTheme2) metaTheme2.setAttribute('content', { kinetic: '#0a0a0b', tactile: '#0a0a0b', editorial: '#eae8e1', senior: '#fffef7', ios: '#F2F2F7' }[t] || '#000000');
             try { localStorage.setItem('workout_theme_v1', t); } catch (e) {}
             refreshThemeOptions();
             if (window.__drawAppIcon) window.__drawAppIcon();
@@ -7426,6 +7431,2356 @@
         window.addEventListener('resize', checkDesktopMode);
         window.addEventListener('orientationchange', function() { setTimeout(checkDesktopMode, 300); });
         checkDesktopMode();
+    </script>
+    <style id="ios-layer-css">
+/* ============================================================
+   WORKOUT iOS LAYER (CSS) — モック Focus V4 から本番へ移植 (2026-12-27)。
+   そのまま本番末尾へ移植する（シンプル/senior テーマには一切効かない）
+   知見の出所: X UI人気投稿49件
+   - デザインシステム/トークン統一 (shadcn・HeroUI・MUI 系)
+   - Liquid Glass (半透明+ブラー+ヘアライン) をタブバー/ヘッダーに
+   - 余白 4/8px グリッド、階層の明確化 (Adham Dannaway 16ルール系)
+   - マイクロインタラクションは mock-layer.js 側
+   ============================================================ */
+
+/* ---------- 新テーマ: iOS Native（ライト/ダーク自動） ----------
+   systemGroupedBackground #F2F2F7 / 白カード / システムカラー。
+   既存 editorial は置換せず残す（比較・好みで戻せるため）。 */
+html[data-theme="ios"] {
+    --bg-color: #F2F2F7;            /* systemGroupedBackground */
+    --card-bg: #FFFFFF;             /* secondarySystemGroupedBackground */
+    --card-hover: #F2F2F7;
+    --text-main: #000000;           /* label */
+    --text-sub: #6E6E73;            /* secondaryLabel 相当 */
+    --accent: #007AFF;              /* systemBlue */
+    --accent-hover: #0066D6;
+    --border: rgba(60, 60, 67, 0.18); /* separator */
+    --danger: #FF3B30;              /* systemRed */
+    --success: #34C759;             /* systemGreen */
+    --gold: #FF9500;                /* systemOrange */
+    --mock-fill: rgba(118, 118, 128, 0.12);   /* tertiarySystemFill */
+    --mock-fill-2: rgba(118, 118, 128, 0.20); /* secondarySystemFill */
+    --mock-glass: rgba(249, 249, 249, 0.72);
+    --mock-on-accent: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-theme="ios"] {
+        --bg-color: #000000;
+        --card-bg: #1C1C1E;
+        --card-hover: #2C2C2E;
+        --text-main: #FFFFFF;
+        --text-sub: #98989F;
+        --accent: #0A84FF;
+        --accent-hover: #409CFF;
+        --border: rgba(84, 84, 88, 0.60);
+        --danger: #FF453A;
+        --success: #30D158;
+        --gold: #FF9F0A;
+        --mock-fill: rgba(118, 118, 128, 0.24);
+        --mock-fill-2: rgba(118, 118, 128, 0.32);
+        --mock-glass: rgba(28, 28, 30, 0.72);
+    }
+}
+
+/* ---------- 全テーマ共通（senior 除外）: 余白・階層・押下即応 ---------- */
+html:not([data-theme="senior"]) .container { padding: 16px 16px 8px; }
+html:not([data-theme="senior"]) .card { margin-bottom: 12px; }
+html:not([data-theme="senior"]) .section-label {
+    font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em;
+}
+html:not([data-theme="senior"]) button { -webkit-tap-highlight-color: transparent; }
+html:not([data-theme="senior"]) button:active,
+html:not([data-theme="senior"]) .timer-btn:active,
+html:not([data-theme="senior"]) .cat-btn:active { transform: scale(0.97); }
+html:not([data-theme="senior"]) button,
+html:not([data-theme="senior"]) .timer-btn,
+html:not([data-theme="senior"]) .cat-btn {
+    transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+html:not([data-theme="senior"]) :focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}
+html:not([data-theme="senior"]) #weightValue,
+html:not([data-theme="senior"]) #repsValue,
+html:not([data-theme="senior"]) .stat-value,
+html:not([data-theme="senior"]) #floatingTimeLeft { font-variant-numeric: tabular-nums; }
+
+/* ---------- Liquid Glass タブバー（senior 除外・全テーマ） ----------
+   浮遊ピル型 + 半透明 + saturate/blur + ヘアライン + 内側ハイライト。
+   色は各テーマの --card-bg から color-mix で作り、テーマ個性を残す。 */
+html:not([data-theme="senior"]) body { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+html:not([data-theme="senior"]) .nav-bar {
+    left: 16px; right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 568px;
+    padding: 6px;
+    border-radius: 28px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    background: color-mix(in srgb, var(--card-bg) 72%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html:not([data-theme="senior"]) .nav-item {
+    border-radius: 22px; padding: 6px 0 5px; gap: 2px;
+    font-size: 0.6875rem; font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+html:not([data-theme="senior"]) .nav-item svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+html:not([data-theme="senior"]) .nav-item.active {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    font-weight: 600;
+}
+html:not([data-theme="senior"]) .nav-item.active svg { transform: scale(1.12); }
+
+/* ---------- iOS テーマ固有 ---------- */
+html[data-theme="ios"] header {
+    background: var(--mock-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding-left: 16px; padding-right: 16px;
+}
+html[data-theme="ios"] .header-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+html[data-theme="ios"] .sound-test-btn {
+    background: var(--mock-fill); border: none; color: var(--accent);
+    border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 0.8125rem;
+}
+html[data-theme="ios"] .date-badge {
+    background: var(--mock-fill); color: var(--text-main);
+    border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 0.8125rem;
+    white-space: nowrap;
+}
+html[data-theme="ios"] .card {
+    border: none; border-radius: 20px; padding: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="ios"] .stat-card { border: none; border-radius: 20px; padding: 16px; }
+html[data-theme="ios"] .stat-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+html[data-theme="ios"] .cat-btn {
+    background: var(--mock-fill); border: none; color: var(--text-main);
+    border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 0.875rem;
+}
+html[data-theme="ios"] .cat-btn.active { background: var(--accent); color: var(--mock-on-accent); }
+html[data-theme="ios"] .select-box, html[data-theme="ios"] .picker-display {
+    background-color: var(--mock-fill); border: none; border-radius: 12px;
+    font-weight: 600; min-height: 48px;
+}
+html[data-theme="ios"] .search-input {
+    background-color: var(--mock-fill); border: none; border-radius: 10px; min-height: 40px;
+}
+html[data-theme="ios"] .form-input {
+    background: var(--mock-fill); border: none; border-radius: 12px; min-height: 48px;
+}
+html[data-theme="ios"] .prev-info-bar {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    border: none; border-radius: 12px;
+}
+html[data-theme="ios"] .input-display {
+    font-size: 3.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05;
+    padding: 8px 16px;
+}
+html[data-theme="ios"] .input-display.swiping { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+html[data-theme="ios"] .input-display .unit { font-size: 1.0625rem; font-weight: 600; color: var(--text-sub); }
+html[data-theme="ios"] .adjust-btn {
+    background: var(--mock-fill); border: none; color: var(--accent);
+    border-radius: 12px; font-weight: 600; min-height: 44px;
+}
+html[data-theme="ios"] .adjust-btn:active { background: var(--mock-fill-2); }
+html[data-theme="ios"] .main-adjust { font-size: 1.375rem; min-height: 52px; }
+html[data-theme="ios"] .timer-btn {
+    background: var(--mock-fill); border: none; border-radius: 999px;
+    font-weight: 600; padding: 10px 0;
+}
+html[data-theme="ios"] .timer-btn.active { background: var(--accent); color: var(--mock-on-accent); }
+html[data-theme="ios"] .record-exec-btn {
+    background: var(--accent); color: var(--mock-on-accent);
+    border-radius: 16px; padding: 16px 12px;
+    font-size: 1.0625rem; font-weight: 600;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+html[data-theme="ios"] .record-exec-btn:active { background: var(--accent-hover); }
+html[data-theme="ios"] .record-skip-btn {
+    background: var(--mock-fill); border: none; color: var(--accent);
+    border-radius: 16px; font-weight: 600;
+}
+html[data-theme="ios"] .action-icon-btn {
+    background: var(--mock-fill); border: none; color: var(--accent);
+    border-radius: 999px; font-weight: 600; padding: 7px 12px;
+}
+html[data-theme="ios"] .action-icon-btn.danger { color: var(--danger); }
+html[data-theme="ios"] .start-sheet-btn, html[data-theme="ios"] .summary-banner-btn {
+    background: var(--card-bg); color: var(--accent); border: none;
+    border-radius: 16px; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="ios"] .detail-toggle-btn {
+    background: transparent; border: none; color: var(--accent); font-weight: 600;
+}
+html[data-theme="ios"] .set-item-card {
+    background: transparent; border: none; border-radius: 0;
+    border-bottom: 1px solid var(--border); padding: 12px 4px;
+}
+html[data-theme="ios"] .exercise-row {
+    background: var(--card-bg); border: none; border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="ios"] .add-ex-btn {
+    background: var(--accent); color: var(--mock-on-accent);
+    border: none; border-radius: 12px; font-weight: 600;
+}
+html[data-theme="ios"] .cal-date { background: transparent; border: 1px solid transparent; border-radius: 12px; }
+html[data-theme="ios"] .cal-date.has-record {
+    background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: transparent;
+}
+html[data-theme="ios"] .cal-date.today-mark { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+html[data-theme="ios"] .cal-date.selected { background: var(--accent); color: var(--mock-on-accent); }
+html[data-theme="ios"] .modal { background: rgba(0, 0, 0, 0.4); }
+html[data-theme="ios"] .modal-content { border-top: none; border-radius: 24px 24px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+html[data-theme="ios"] .close-modal { background: var(--mock-fill); color: var(--text-sub); }
+html[data-theme="ios"] .theme-opt { background: var(--mock-fill); border-radius: 16px; }
+html[data-theme="ios"] .theme-opt.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+html[data-theme="ios"] .floating-timer-bar {
+    background: var(--mock-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+}
+html[data-theme="ios"] .ft-btn { background: var(--mock-fill); border: none; color: var(--accent); border-radius: 999px; font-weight: 600; }
+html[data-theme="ios"] .ft-btn.stop { color: var(--danger); }
+html[data-theme="ios"] #floatingTimeLeft { color: var(--accent) !important; font-weight: 700; }
+html[data-theme="ios"] .pr-badge {
+    background: color-mix(in srgb, var(--gold) 16%, transparent);
+    color: var(--gold); border: none; border-radius: 999px; font-weight: 700;
+}
+html[data-theme="ios"] .login-card { border: none; border-radius: 24px; }
+/* kg/lb セグメントコントロール（iOS標準の見た目） */
+html[data-theme="ios"] .unit-toggle {
+    background: var(--mock-fill-2); border: none; border-radius: 9px; padding: 2px;
+}
+html[data-theme="ios"] .unit-toggle button {
+    border-radius: 7px; color: var(--text-main); font-weight: 600; min-height: 28px;
+}
+html[data-theme="ios"] .unit-toggle button.selected {
+    background: var(--card-bg); color: var(--text-main);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+html[data-theme="ios"] .rpe-chip, html[data-theme="ios"] .sug-pill {
+    background: var(--mock-fill); border: none; color: var(--text-main); font-weight: 600;
+}
+html[data-theme="ios"] .rpe-chip.active { background: var(--accent); color: var(--mock-on-accent); }
+html[data-theme="ios"] .routine-row {
+    background: var(--mock-fill); border: none; border-radius: 14px; padding: 12px;
+}
+html[data-theme="ios"] .rec-bar-track { background: var(--mock-fill-2); }
+
+/* トースト: ガラス + スプリング（senior 除外） */
+html:not([data-theme="senior"]) .toast {
+    transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+    border-radius: 999px; font-weight: 600;
+    max-width: calc(100vw - 32px);
+}
+html[data-theme="ios"] .toast {
+    background: rgba(28, 28, 30, 0.82); color: #FFFFFF;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+
+/* ---------- マイクロインタラクション用クラス (JS が付与) ---------- */
+@keyframes mockTabEnter {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+html:not([data-theme="senior"]) .mock-tab-enter {
+    animation: mockTabEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mockSheetUp {
+    from { transform: translateY(48px); opacity: 0.6; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+html:not([data-theme="senior"]) .modal.open .modal-content {
+    animation: mockSheetUp 0.38s cubic-bezier(0.32, 1.25, 0.5, 1);
+}
+@keyframes mockSetIn {
+    0%   { background-color: color-mix(in srgb, var(--success) 22%, transparent); transform: translateY(-4px); }
+    100% { background-color: transparent; transform: translateY(0); }
+}
+html:not([data-theme="senior"]) .mock-set-in { animation: mockSetIn 0.9s ease-out; }
+
+/* 記録成功チェック（描画アニメーション・操作を塞がない） */
+.mock-check-fx {
+    position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom));
+    width: 76px; height: 76px; margin-left: -38px;
+    z-index: 2100; pointer-events: none;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.22));
+}
+.mock-check-fx circle {
+    fill: var(--success); stroke: none;
+    transform-origin: center;
+    animation: mockCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.mock-check-fx path {
+    fill: none; stroke: #FFFFFF; stroke-width: 7;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 60; stroke-dashoffset: 60;
+    animation: mockCheckDraw 0.32s ease-out 0.12s both;
+}
+.mock-check-fx.mock-check-out { opacity: 0; transition: opacity 0.25s ease; }
+@keyframes mockCheckPop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes mockCheckDraw { to { stroke-dashoffset: 0; } }
+
+
+/* ---------- 狭幅 (375px) の溢れ防止 ---------- */
+@media (max-width: 400px) {
+    html[data-theme="ios"] header { padding-left: 12px; padding-right: 12px; }
+    html[data-theme="ios"] .header-title { font-size: 1.0625rem; }
+    html[data-theme="ios"] .sound-test-btn { padding: 6px 8px; font-size: 0.75rem; }
+    html[data-theme="ios"] .date-badge { padding: 6px 8px; font-size: 0.75rem; }
+    html[data-theme="ios"] .input-display { font-size: 3rem; }
+    html:not([data-theme="senior"]) .nav-bar { left: 12px; right: 12px; }
+}
+
+/* ---------- reduced motion: 全モーション停止 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-theme="senior"]) .mock-tab-enter,
+    html:not([data-theme="senior"]) .modal.open .modal-content,
+    html:not([data-theme="senior"]) .mock-set-in,
+    .mock-check-fx circle, .mock-check-fx path { animation: none !important; }
+    html:not([data-theme="senior"]) button,
+    html:not([data-theme="senior"]) .nav-item,
+    html:not([data-theme="senior"]) .nav-item svg,
+    html:not([data-theme="senior"]) .toast { transition: none !important; }
+    html:not([data-theme="senior"]) button:active { transform: none; }
+}
+@media (prefers-color-scheme: dark) {
+    html[data-theme="ios"] .unit-toggle button.selected { background: #636366; color: #FFFFFF; }
+    html[data-theme="ios"] .card, html[data-theme="ios"] .exercise-row,
+    html[data-theme="ios"] .start-sheet-btn, html[data-theme="ios"] .summary-banner-btn { box-shadow: none; }
+}
+
+/* ---------- Antigravity R2 (UX) 指摘対応 ---------- */
+/* コントラスト: テキスト用アクセシブルカラー（Apple HIG accessible） */
+html[data-theme="ios"] {
+    --mock-accent-text: #0062CC;
+    --mock-danger-text: #D70015;
+    --mock-gold-text: #B25000;
+    --mock-success-fill: #248A3D;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-theme="ios"] {
+        --border: rgba(84, 84, 88, 0.42);
+        --mock-accent-text: #409CFF;
+        --mock-danger-text: #FF6961;
+        --mock-gold-text: #FFB340;
+    }
+    html[data-theme="ios"] .toast { background: rgba(44, 44, 46, 0.92); border: 1px solid rgba(255,255,255,0.14); }
+    html[data-theme="ios"] .modal { background: rgba(0, 0, 0, 0.65); }
+    html[data-theme="ios"] .modal-content { background: var(--card-bg); border-top: 1px solid rgba(255,255,255,0.12); }
+    html[data-theme="ios"] .record-exec-btn { box-shadow: none; }
+    html[data-theme="ios"] .cal-date.has-record { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    html[data-theme="ios"] .nav-bar {
+        background: color-mix(in srgb, #2C2C2E 82%, transparent);
+        box-shadow: 0 8px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+}
+html[data-theme="ios"] .pr-badge { color: var(--mock-gold-text); }
+html[data-theme="ios"] .action-icon-btn.danger, html[data-theme="ios"] .ft-btn.stop { color: var(--mock-danger-text); }
+html[data-theme="ios"] .sound-test-btn, html[data-theme="ios"] .action-icon-btn,
+html[data-theme="ios"] .adjust-btn, html[data-theme="ios"] .record-skip-btn,
+html[data-theme="ios"] .detail-toggle-btn, html[data-theme="ios"] .start-sheet-btn,
+html[data-theme="ios"] .summary-banner-btn, html[data-theme="ios"] .ft-btn { color: var(--mock-accent-text); }
+html[data-theme="ios"] .record-exec-btn { box-shadow: 0 2px 8px rgba(0, 122, 255, 0.20); }
+html[data-theme="ios"] .set-item-card:last-child { border-bottom: none; }
+html[data-theme="ios"] .theme-opt { border: 2px solid transparent; }
+html[data-theme="ios"] .theme-opt.selected {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.mock-check-fx { width: 56px; height: 56px; margin-left: -28px; bottom: calc(132px + env(safe-area-inset-bottom)); }
+.mock-check-fx circle { fill: var(--mock-success-fill, #248A3D); }
+/* タブバー: 透過を少し抑え、タップ領域を確保 */
+html:not([data-theme="senior"]) .nav-bar {
+    width: auto; margin: 0 auto; transform: none; padding: 4px;
+    background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+html:not([data-theme="senior"]) .nav-item { min-height: 46px; border-radius: 24px; font-weight: 600; }
+@media (prefers-reduced-transparency: reduce) {
+    html:not([data-theme="senior"]) .nav-bar,
+    html[data-theme="ios"] header,
+    html[data-theme="ios"] .floating-timer-bar,
+    html[data-theme="ios"] .toast {
+        background: var(--card-bg);
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+}
+/* シート: オーバーシュートで下端に隙間を作らない / タブ切替は短く */
+html:not([data-theme="senior"]) .modal.open .modal-content {
+    animation: mockSheetUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes mockTabEnter { from { opacity: 0.55; } to { opacity: 1; } }
+html:not([data-theme="senior"]) .mock-tab-enter { animation: mockTabEnter 0.16s ease-out; }
+@media (max-width: 400px) {
+    html[data-theme="ios"] .input-display { font-size: clamp(2.5rem, 13vw, 3rem); padding: 6px 8px; white-space: nowrap; }
+    html[data-theme="ios"] .sound-test-btn { min-height: 36px; }
+    html[data-theme="ios"] .action-icon-btn { padding: 6px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-theme="senior"]) .timer-btn,
+    html:not([data-theme="senior"]) .cat-btn { transition: none !important; }
+    html:not([data-theme="senior"]) .timer-btn:active,
+    html:not([data-theme="senior"]) .cat-btn:active,
+    html:not([data-theme="senior"]) .nav-item.active svg { transform: none; }
+}
+
+/* ---------- Antigravity R3（最終）ブロッカー修正 ---------- */
+/* 1. reduced-transparency でもトーストは不透明ダーク地に白文字を維持 */
+@media (prefers-reduced-transparency: reduce) {
+    html[data-theme="ios"] .toast { background: #1C1C1E; color: #FFFFFF; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+    html[data-theme="ios"] .toast { background: #2C2C2E; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.14); }
+}
+/* 2. チェックFXのSVGをコンテナ(56px)に追従させる */
+.mock-check-fx svg { width: 100%; height: 100%; display: block; }
+/* 3. ダーク上書きを通常ルールより後ろで再宣言（カスケード順の是正） */
+@media (prefers-color-scheme: dark) {
+    html[data-theme="ios"] .nav-bar {
+        background: color-mix(in srgb, #2C2C2E 82%, transparent);
+        box-shadow: 0 8px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    html[data-theme="ios"] .record-exec-btn { box-shadow: none; }
+}
+/* 軽微: アクセント文字のコントラスト寄せ */
+html[data-theme="ios"] .cal-date.today-mark { color: var(--mock-accent-text); border-color: var(--mock-accent-text); }
+html[data-theme="ios"] #floatingTimeLeft { color: var(--mock-accent-text) !important; }
+
+/* ============================================================
+   BOLD V2 (2026-12-27) — 画面構成・情報設計の作り直し
+   ユーザー評価「そんなに変わってなくない？機能に対するデザインも
+   変えちゃっていいよ」への回答。iOSテーマのみ。senior/他テーマ不変。
+   Before: カテゴリ→おすすめ→ルーティン→種目→重量(縦)→回数(縦)→記録
+   After : 今日ヒーロー(リング/セット/負荷) → 種目 → 重量|回数 横並び
+           巨大コンソール → 下部固定記録バー → 今日の記録 → ルーティン等
+   ============================================================ */
+html[data-theme="ios"] .container { padding: 8px 16px 8px; }
+html[data-theme="ios"] header { border-bottom: none; background: color-mix(in srgb, var(--bg-color) 78%, transparent); }
+html[data-theme="ios"] .header-title { font-size: 1rem; }
+html[data-theme="ios"] .sound-test-btn[title="アラーム音のテスト再生"] { font-size: 0; padding: 6px 10px; }
+html[data-theme="ios"] .sound-test-btn[title="アラーム音のテスト再生"]::before { content: "🔊"; font-size: 0.875rem; }
+
+/* --- 記録タブを flex 化して順序そのものを組み替える --- */
+html[data-theme="ios"] #tab-workout.active { display: flex; flex-wrap: wrap; gap: 12px; }
+html[data-theme="ios"] #tab-workout > * { width: 100%; margin-bottom: 0; }
+html[data-theme="ios"] #boldHero { order: 0; }
+html[data-theme="ios"] #workoutCatScroll { order: 1; }
+html[data-theme="ios"] .bold-exercise { order: 2; }
+html[data-theme="ios"] .bold-weight { order: 3; width: calc(50% - 6px); }
+html[data-theme="ios"] .bold-reps { order: 4; width: calc(50% - 6px); }
+html[data-theme="ios"] #timerCard { order: 6; }
+html[data-theme="ios"] #rpeToggleBtn { order: 7; }
+html[data-theme="ios"] #rpeRow { order: 8; }
+html[data-theme="ios"] .record-action-row { order: 5; }
+html[data-theme="ios"] #todaySetsCard { order: 9; }
+html[data-theme="ios"] #startSheetBtn { order: 10; }
+html[data-theme="ios"] #onboardBanner { order: 11; }
+html[data-theme="ios"] #recommendCard { order: 12; }
+html[data-theme="ios"] #routineCard { order: 13; }
+html[data-theme="ios"] .summary-banner-btn { order: 14; }
+
+/* --- 今日ヒーロー（Fitness風・黒カード＋リング＋巨大数字） --- */
+#boldHero { display: none; }
+html[data-theme="ios"] #boldHero {
+    display: flex; align-items: center; gap: 18px;
+    background: linear-gradient(145deg, #1C1C1E 0%, #000000 72%);
+    color: #FFFFFF; border-radius: 28px; padding: 22px 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+}
+.bold-hero-main { flex: 1; min-width: 0; }
+.bold-hero-date { font-size: 0.8125rem; font-weight: 600; color: #AEAEB2; letter-spacing: 0.04em; }
+.bold-hero-title { font-size: 2.125rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 2px 0 14px; }
+.bold-hero-stats { display: flex; gap: 22px; }
+.bold-hero-stat b { display: block; font-size: 1.625rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bold-hero-stat span { font-size: 0.75rem; font-weight: 600; color: #AEAEB2; }
+.bold-hero-stat .g { color: #30D158; } .bold-hero-stat .b { color: #64D2FF; } .bold-hero-stat .o { color: #FF9F0A; }
+.bold-ring { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+.bold-ring svg { transform: rotate(-90deg); }
+.bold-ring .track { stroke: rgba(255,255,255,0.16); }
+.bold-ring .prog { stroke: #30D158; stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1); }
+.bold-ring .prog2 { stroke: #64D2FF; stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1); }
+.bold-ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bold-ring-label b { font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.bold-ring-label span { font-size: 0.625rem; font-weight: 700; color: #AEAEB2; margin-top: 3px; }
+
+/* --- 種目カード: 選択が主役 --- */
+html[data-theme="ios"] .bold-exercise { border-radius: 24px; padding: 18px; }
+html[data-theme="ios"] .bold-exercise .picker-display {
+    background-color: transparent; min-height: 0; padding: 4px 0 2px;
+    font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; text-align: left;
+}
+html[data-theme="ios"] .bold-exercise #exerciseSelect { display: none; }
+html[data-theme="ios"] .bold-exercise .prev-info-bar { margin-top: 10px; font-weight: 600; }
+html[data-theme="ios"] #currentSetLabel { color: var(--mock-accent-text); font-size: 0.9375rem; font-weight: 800; }
+
+/* --- 重量|回数コンソール --- */
+html[data-theme="ios"] .bold-weight, html[data-theme="ios"] .bold-reps { border-radius: 24px; padding: 16px 14px; }
+html[data-theme="ios"] .bold-weight .input-display, html[data-theme="ios"] .bold-reps .input-display {
+    font-size: clamp(2.6rem, 13.5vw, 3.4rem); padding: 10px 2px 6px; white-space: nowrap;
+}
+html[data-theme="ios"] .bold-weight .swipe-hint, html[data-theme="ios"] .bold-reps .swipe-hint { display: none; }
+html[data-theme="ios"] .bold-weight .btn-row, html[data-theme="ios"] .bold-reps .btn-row { gap: 6px; }
+html[data-theme="ios"] .bold-weight .adjust-btn, html[data-theme="ios"] .bold-reps .adjust-btn {
+    min-height: 40px; border-radius: 999px; font-size: 0.8125rem; padding: 0 4px;
+}
+html[data-theme="ios"] .bold-weight .main-adjust, html[data-theme="ios"] .bold-reps .main-adjust {
+    min-height: 56px; border-radius: 18px; font-size: 1.625rem;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-theme="ios"] #plateCalcBtn { width: 100%; margin-top: 8px; }
+
+/* --- 記録バー: 下部固定ガラス（片手完結） --- */
+html[data-theme="ios"] .record-action-row {
+    position: sticky; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60;
+    padding: 8px; border-radius: 26px;
+    background: var(--mock-glass);
+    backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+}
+html[data-theme="ios"] .record-exec-btn { border-radius: 20px; padding: 18px 10px; font-size: 1.0625rem; }
+html[data-theme="ios"] .record-skip-btn { border-radius: 20px; }
+
+/* --- 今日の記録: タイムライン化 --- */
+html[data-theme="ios"] #todaySetsCard { border-radius: 24px; }
+html[data-theme="ios"] #todayLogHeaderLabel { font-size: 1.0625rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em; }
+html[data-theme="ios"] #todayTotalSetsBadge {
+    background: color-mix(in srgb, var(--success) 16%, transparent); color: #1D7A38;
+    border-radius: 999px; padding: 4px 10px; font-weight: 800;
+}
+html[data-theme="ios"] .set-item-card { padding: 14px 4px; }
+html[data-theme="ios"] #startSheetBtn {
+    background: #000000; color: #FFFFFF; border-radius: 20px; padding: 18px 16px;
+    font-size: 1rem; font-weight: 700; text-align: left;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-theme="ios"] #startSheetBtn { background: #FFFFFF; color: #000000; }
+    html[data-theme="ios"] #todayTotalSetsBadge { color: #30D158; }
+    html[data-theme="ios"] #boldHero { box-shadow: none; border: 1px solid rgba(255,255,255,0.12); }
+}
+
+/* --- カレンダー: 統計ヒーロー＋ヒートマップ --- */
+html[data-theme="ios"] #tab-calendar.active { display: flex; flex-direction: column; gap: 12px; }
+html[data-theme="ios"] #tab-calendar > * { margin-bottom: 0 !important; }
+html[data-theme="ios"] #weeklyGoalCard {
+    background: linear-gradient(145deg, #1C1C1E, #000 72%); color: #FFF;
+    border-radius: 28px; padding: 22px 20px;
+}
+html[data-theme="ios"] #weeklyGoalCard .section-label { color: #AEAEB2; font-size: 0.8125rem; }
+html[data-theme="ios"] #weeklyGoalText { font-size: 1.75rem !important; font-weight: 800; letter-spacing: -0.02em; }
+html[data-theme="ios"] #weeklyGoalBar { background: #30D158 !important; }
+html[data-theme="ios"] #streakText { color: #AEAEB2 !important; font-weight: 600; }
+html[data-theme="ios"] .stats-grid { gap: 12px; }
+html[data-theme="ios"] .stat-card { border-radius: 24px; padding: 18px; }
+html[data-theme="ios"] .stat-value { font-size: 2.25rem; font-weight: 800; }
+html[data-theme="ios"] #statDays { color: var(--mock-accent-text); }
+html[data-theme="ios"] #statVolume { color: #B25000; }
+@media (prefers-color-scheme: dark) { html[data-theme="ios"] #statVolume { color: #FFB340; } }
+html[data-theme="ios"] .cal-date { border-radius: 50%; aspect-ratio: 1; font-weight: 600; }
+html[data-theme="ios"] .cal-date.has-record { background: color-mix(in srgb, var(--success) 20%, transparent); font-weight: 800; }
+html[data-theme="ios"] .cal-date.selected { background: #000; color: #FFF; }
+@media (prefers-color-scheme: dark) { html[data-theme="ios"] .cal-date.selected { background: #FFF; color: #000; } }
+
+/* --- 種目マスター: iOSグループリスト --- */
+html[data-theme="ios"] #tab-master .search-row { position: sticky; top: 8px; z-index: 40; }
+html[data-theme="ios"] .exercise-list { display: flex; flex-direction: column; gap: 0; background: var(--card-bg); border-radius: 24px; overflow: hidden; }
+html[data-theme="ios"] .exercise-row {
+    border-radius: 0; box-shadow: none; padding: 16px;
+    border-bottom: 1px solid var(--border);
+}
+html[data-theme="ios"] .exercise-row:last-child { border-bottom: none; }
+
+/* --- ナビ: ラベルはJSで 今日/履歴/種目 に（ios時のみ） --- */
+html[data-theme="ios"] .nav-item { font-size: 0.75rem; }
+html[data-theme="ios"] .nav-item.active { background: #000; color: #FFF; }
+@media (prefers-color-scheme: dark) { html[data-theme="ios"] .nav-item.active { background: #FFF; color: #000; } }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="ios"] .bold-ring .prog, html[data-theme="ios"] .bold-ring .prog2 { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    html[data-theme="ios"] .record-action-row { background: var(--card-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* --- 390px撮影で見つけた修正 --- */
+html[data-theme="ios"] #tab-workout > .bold-weight,
+html[data-theme="ios"] #tab-workout > .bold-reps { width: calc(50% - 6px); }
+html[data-theme="ios"] .bold-exercise .picker-display {
+    font-size: 1.5rem; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all;
+}
+html[data-theme="ios"] .exercise-meta { flex-wrap: wrap; row-gap: 2px; }
+html[data-theme="ios"] .exercise-meta > * { white-space: nowrap; }
+html[data-theme="ios"] .exercise-info { min-width: 0; }
+html[data-theme="ios"] .exercise-info h4 { font-size: 1.0625rem; letter-spacing: -0.01em; }
+html[data-theme="ios"] .toast { font-size: 0.8125rem; padding: 10px 16px; line-height: 1.45; }
+html[data-theme="ios"] .bold-weight .section-label, html[data-theme="ios"] .bold-reps .section-label { font-size: 0.75rem; }
+html[data-theme="ios"] #exercisePickerLabel { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+html[data-theme="ios"] #boldHero { padding: 18px 20px; }
+html[data-theme="ios"] .bold-hero-title { font-size: 1.875rem; margin-bottom: 10px; }
+html[data-theme="ios"] .bold-hero-stat b { font-size: 1.375rem; }
+html[data-theme="ios"] .bold-ring { width: 88px; height: 88px; }
+html[data-theme="ios"] .bold-ring svg { width: 88px; height: 88px; }
+html[data-theme="ios"] .bold-exercise { padding: 14px 16px; }
+html[data-theme="ios"] .bold-weight .section-label, html[data-theme="ios"] .bold-reps .section-label { white-space: nowrap; }
+html[data-theme="ios"] .bold-weight .unit-toggle { transform: scale(0.88); transform-origin: right center; }
+html[data-theme="ios"] .bold-weight .input-group { display: flex; flex-direction: column; }
+html[data-theme="ios"] .bold-weight #plateCalcBtn { order: 9; }
+html[data-theme="ios"] .bold-weight .section-label { font-size: 0.6875rem; }
+html[data-theme="ios"] .bold-weight .unit-toggle { transform: none; }
+
+/* --- Antigravity R1 修正 --- */
+html[data-theme="ios"] .record-action-row { position: static; }
+html[data-theme="ios"] #routineSessionBar { order: 1; margin-bottom: 0 !important; }
+html[data-theme="ios"] body.has-floating-timer .container { padding-top: 70px; }
+html[data-theme="ios"] #tab-master .search-row { top: calc(62px + env(safe-area-inset-top)); background: var(--bg-color); padding: 6px 0; }
+html[data-theme="ios"] .bold-exercise .picker-display { background-color: transparent; padding-right: 28px; }
+html[data-theme="ios"] .bold-weight .unit-toggle button { padding: 4px 8px; }
+html[data-theme="ios"] .bold-weight .btn-row:not(:last-child), html[data-theme="ios"] .bold-reps .btn-row:not(:last-child) {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+}
+html[data-theme="ios"] .bold-reps .btn-row:not(:last-child) { grid-template-columns: repeat(2, 1fr); }
+html[data-theme="ios"] .bold-weight .adjust-btn, html[data-theme="ios"] .bold-reps .adjust-btn { min-height: 44px; }
+html[data-theme="ios"] .bold-weight .input-display, html[data-theme="ios"] .bold-reps .input-display {
+    font-size: clamp(2.2rem, 11vw, 3rem);
+}
+html[data-theme="ios"] .bold-ring-label b { font-size: 1.0625rem; }
+html[data-theme="ios"] #weeklyGoalText { color: #FFFFFF !important; font-size: 1.375rem !important; text-align: right; }
+html[data-theme="ios"] #weeklyGoalCard > div:first-child { flex-wrap: wrap; gap: 6px; }
+html[data-theme="ios"] #weeklyGoalCard > div:nth-child(2) { background: rgba(255,255,255,0.16) !important; }
+html[data-theme="ios"] .record-exec-btn { background: #0062CC; }
+@media (prefers-color-scheme: dark) { html[data-theme="ios"] .record-exec-btn { background: #0070E0; } }
+@media (prefers-reduced-transparency: reduce) {
+    html[data-theme="ios"] header { background: var(--card-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+html[data-theme="ios"] .bold-weight .adjust-btn, html[data-theme="ios"] .bold-reps .adjust-btn { height: 48px; }
+html[data-theme="ios"] .bold-weight .main-adjust, html[data-theme="ios"] .bold-reps .main-adjust { height: 56px; }
+html[data-theme="ios"] .bold-exercise .picker-display { position: relative; }
+
+/* --- Anti-slop (@neropursue「Say goodbye to AI slop」反映) ---
+   汎用グラデーション/無意味な装飾を排し、実コンテンツ（数字・記録）で見せる。
+   角丸・影・境界・余白・文字階層を統一。色は状態・操作・コンテンツのみ。
+   モーションは操作の手応え（soft settle、reduce motion対応済み）。 */
+html[data-theme="ios"] #boldHero { background: #000000; border-radius: 24px; box-shadow: none; }
+html[data-theme="ios"] #weeklyGoalCard { background: #000000; border-radius: 24px; box-shadow: none; }
+html[data-theme="ios"] .bold-hero-stat b { color: #FFFFFF; }
+html[data-theme="ios"] .bold-exercise, html[data-theme="ios"] .bold-weight,
+html[data-theme="ios"] .bold-reps, html[data-theme="ios"] #todaySetsCard,
+html[data-theme="ios"] .stat-card { border-radius: 20px; box-shadow: none; border: 1px solid var(--border); }
+html[data-theme="ios"] .record-action-row { box-shadow: none; border-radius: 24px; }
+html[data-theme="ios"] .record-exec-btn { box-shadow: none; }
+html[data-theme="ios"] button:active { transform: scale(0.98); transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-theme="ios"] .exercise-list { border-radius: 20px; border: 1px solid var(--border); }
+
+/* Antigravity R2 修正 */
+html[data-theme="ios"] .record-action-row { z-index: auto; bottom: auto; }
+html[data-theme="ios"] .bold-weight .input-group > div:first-child { flex-wrap: wrap; gap: 4px; }
+html[data-theme="ios"] .record-skip-btn .skip-sub { color: #48484A; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="ios"] .cal-date.today-mark.has-record { color: #FFFFFF; }
+  html[data-theme="ios"] .cal-date.selected .cal-dot { box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
+  html[data-theme="ios"] .record-skip-btn .skip-sub { color: #AEAEB2; }
+}
+
+
+
+/* ============================================================
+   案B (2026-12-27): 重量・回数は巨大数字スワイプ調整
+   ユーザー選択「B」。ボタン羅列を全廃し、ドラッグ/長押し/タップ入力。
+   iOSテーマのみ。senior/他テーマは従来ボタン維持。
+   ============================================================ */
+html[data-theme="ios"] .bold-weight .btn-row,
+html[data-theme="ios"] .bold-reps .btn-row { display: none !important; }
+
+html[data-theme="ios"] .bold-weight .input-display,
+html[data-theme="ios"] .bold-reps .input-display {
+    position: relative;
+    touch-action: pan-y;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+    border-radius: 18px;
+    padding: 18px 2px 14px;
+    transition: background-color .18s ease;
+    outline: none;
+}
+html[data-theme="ios"] .bold-weight .input-display:focus-visible,
+html[data-theme="ios"] .bold-reps .input-display:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+html[data-theme="ios"] .input-display.swipeb-active {
+    background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+    cursor: grabbing;
+}
+html[data-theme="ios"] .input-display .swipeb-num {
+    display: inline-block;
+    will-change: transform;
+}
+/* ドラッグ方向のゴースト − / ＋（長押し・ドラッグ中だけ） */
+.swipeb-ghost {
+    position: absolute; top: 50%; transform: translateY(-50%) scale(.8);
+    font-size: 1.5rem; font-weight: 800; color: var(--accent, #007AFF);
+    opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+}
+.swipeb-ghost.l { left: 6px; } .swipeb-ghost.r { right: 6px; }
+html[data-theme="ios"] .input-display.swipeb-active .swipeb-ghost { opacity: .28; transform: translateY(-50%) scale(1); }
+html[data-theme="ios"] .input-display.swipeb-dir-l .swipeb-ghost.l,
+html[data-theme="ios"] .input-display.swipeb-dir-r .swipeb-ghost.r { opacity: 1; }
+
+/* 前回チップ（唯一残すボタン） */
+.swipeb-prevchip { display: none; }
+html[data-theme="ios"] .swipeb-prevchip {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 10px auto 0; padding: 8px 14px; min-height: 44px; white-space: nowrap;
+    border: none; border-radius: 999px; cursor: pointer;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--mock-accent-text, var(--accent));
+    font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    transition: transform .12s ease, background-color .15s ease;
+}
+html[data-theme="ios"] .swipeb-prevchip:active { transform: scale(.95); }
+html[data-theme="ios"] .swipeb-prevchip[hidden] { display: none; }
+html[data-theme="ios"] .bold-weight .input-group { align-items: stretch; text-align: center; }
+html[data-theme="ios"] .bold-weight .input-group > div:first-child { text-align: left; }
+
+/* 初回ヒント */
+.swipeb-hint { display: none; }
+html[data-theme="ios"] .swipeb-hint {
+    display: block; text-align: center; margin-top: 8px;
+    font-size: .6875rem; font-weight: 600; color: var(--text-sub);
+    letter-spacing: .06em; opacity: 1; transition: opacity .6s ease;
+}
+html[data-theme="ios"] .swipeb-hint.gone { opacity: 0; pointer-events: none; }
+
+/* 直接入力 */
+.swipeb-input {
+    width: 2.6em; max-width: 100%; text-align: center;
+    font: inherit; font-variant-numeric: tabular-nums;
+    color: inherit; background: transparent; border: none; outline: none;
+    border-bottom: 3px solid var(--accent, #007AFF);
+    padding: 0; margin: 0; border-radius: 0;
+    -webkit-appearance: none; appearance: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="ios"] .input-display .swipeb-num { transition: none !important; }
+    .swipeb-ghost { transition: none; }
+}
+html[data-theme="ios"] .bold-weight .input-group,
+html[data-theme="ios"] .bold-reps .input-group { display: flex; flex-direction: column; height: 100%; }
+html[data-theme="ios"] .bold-reps .section-label { text-align: center; }
+html[data-theme="ios"] .swipeb-hint { margin-top: auto; padding-top: 10px; }
+html[data-theme="ios"] .bold-weight .swipeb-prevchip { order: 8; }
+
+html[data-theme="ios"] .bold-weight, html[data-theme="ios"] .bold-reps { overflow: hidden; }
+html[data-theme="ios"] .bold-weight .input-display, html[data-theme="ios"] .bold-reps .input-display {
+    font-size: clamp(2.2rem, 11vw, 3.2rem); padding-left: 24px; padding-right: 24px;
+}
+html[data-theme="ios"] .swipeb-input { width: 4.5ch; max-width: 100%; }
+html:not([data-theme="ios"]) .swipeb-ghost { display: none; }
+html[data-theme="ios"] .bold-weight.swipeb-cardio .unit-toggle,
+html[data-theme="ios"] .bold-weight.swipeb-cardio #plateCalcBtn { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="ios"] .swipeb-hint, html[data-theme="ios"] .swipeb-prevchip,
+    html[data-theme="ios"] .input-display { transition: none !important; }
+}
+
+/* ============================================================
+   CRAFT V3 (2026-12-27) — 4投稿+リンク先原則の適用
+   Apple HIG主軸トークン / impeccable自己批評 / emil motion /
+   no-slop-ui（装飾・絵文字・任意着色の除去）。仕様は DESIGN.md。
+   iOSテーマのみ。senior・他テーマ不変。
+   ============================================================ */
+html[data-theme="ios"]{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-7:32px;
+  --r-s:12px;--r-m:16px;--r-l:20px;
+  --ease-spring:cubic-bezier(.32,.72,0,1);--dur:240ms;
+  --label-2:#6C6C70;--sep:rgba(60,60,67,.12);
+}
+@media (prefers-color-scheme:dark){html[data-theme="ios"]{--label-2:#98989F;--sep:rgba(84,84,88,.36)}}
+
+/* モーション統一: overshoot廃止・soft settle・240ms上限（emil） */
+html[data-theme="ios"] .nav-item svg,
+html[data-theme="ios"] .toast,
+html[data-theme="ios"] .mock-tab-enter{transition-timing-function:var(--ease-spring)!important;animation-timing-function:var(--ease-spring)!important}
+html[data-theme="ios"] .mock-tab-enter{animation-duration:var(--dur)!important}
+html[data-theme="ios"] .nav-item.active svg{transform:none}
+html[data-theme="ios"] button{transition:transform 120ms var(--ease-spring),background-color 160ms ease,color 160ms ease}
+html[data-theme="ios"] button:active{transform:scale(.97)}
+html[data-theme="ios"] :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ヘッダー: 計器らしく静かに */
+html[data-theme="ios"] .header-title{font-size:17px;font-weight:700;letter-spacing:-.01em}
+html[data-theme="ios"] header .sound-test-btn,html[data-theme="ios"] header button{min-height:44px;border-radius:999px}
+
+/* ヒーロー: 統計にヘアライン区切り、数字は白のみ */
+html[data-theme="ios"] .bold-hero-stats{gap:0}
+html[data-theme="ios"] .bold-hero-stat{padding-right:var(--sp-4);margin-right:var(--sp-4);border-right:1px solid rgba(255,255,255,.16)}
+html[data-theme="ios"] .bold-hero-stat:last-child{border-right:none;padding-right:0;margin-right:0}
+html[data-theme="ios"] .bold-hero-date{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+
+/* カテゴリ: 選択は黒（青は主要操作専用） */
+html[data-theme="ios"] .cat-btn{border-radius:999px;min-height:44px;padding:0 var(--sp-4);font-size:15px;font-weight:600}
+html[data-theme="ios"] .cat-btn.active{background:#000!important;color:#FFF!important}
+@media (prefers-color-scheme:dark){html[data-theme="ios"] .cat-btn.active{background:#FFF!important;color:#000!important}}
+
+/* 種目カード: 前回バーを静かな行に */
+html[data-theme="ios"] .bold-exercise .prev-info-bar{background:transparent!important;padding:var(--sp-2) 0 0!important;color:var(--label-2);font-size:13px;border-top:1px solid var(--sep);border-radius:0}
+
+/* 重量|回数: 2枚のカードでなく1枚のコンソール。基線・高さ統一、余白圧縮 */
+html[data-theme="ios"] #tab-workout{gap:var(--sp-3)}
+html[data-theme="ios"] .bold-weight{border-radius:var(--r-l) 0 0 var(--r-l);border-right:none;margin-right:-12px;padding:var(--sp-4)}
+html[data-theme="ios"] .bold-reps{border-radius:0 var(--r-l) var(--r-l) 0;border-left:1px solid var(--sep);padding:var(--sp-4)}
+html[data-theme="ios"] .bold-weight .section-label,html[data-theme="ios"] .bold-reps .section-label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--label-2)}
+html[data-theme="ios"] .bold-weight .input-display,html[data-theme="ios"] .bold-reps .input-display{min-height:64px;display:flex;align-items:baseline;justify-content:center;padding:var(--sp-2) 0;font-variant-numeric:tabular-nums}
+html[data-theme="ios"] #plateCalcBtn{color:var(--accent);font-size:13px;font-weight:600;min-height:44px;margin-top:0}
+
+/* 記録バー: 1行で収める、主要操作だけ青 */
+html[data-theme="ios"] .record-action-row{padding:var(--sp-2);border-radius:var(--r-l)}
+html[data-theme="ios"] .record-exec-btn{font-size:15px;font-weight:700;white-space:nowrap;padding:var(--sp-4) var(--sp-3);border-radius:var(--r-m);min-height:56px}
+html[data-theme="ios"] .record-skip-btn{border-radius:var(--r-m);min-height:56px}
+
+/* 統計: 無彩色・単位小型・1行（任意着色の除去） */
+html[data-theme="ios"] .stat-card{padding:var(--sp-4)}
+html[data-theme="ios"] .stat-value{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--text-main)!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-theme="ios"] .stat-label,html[data-theme="ios"] .stat-card .section-label{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--label-2)}
+
+/* カレンダー: 凡例は小さく、選択はリング */
+html[data-theme="ios"] .cal-legend,html[data-theme="ios"] #tab-calendar .legend{font-size:11px;color:var(--label-2)}
+html[data-theme="ios"] .cal-date.selected{box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* 種目マスター: 行圧縮・メタ1行・重複リンク除去（DOMは残す） */
+html[data-theme="ios"] .exercise-row{padding:var(--sp-3) var(--sp-4);min-height:56px}
+html[data-theme="ios"] .exercise-info h4{font-size:15px;font-weight:600}
+html[data-theme="ios"] .exercise-meta{font-size:12px;color:var(--label-2);flex-wrap:nowrap;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="ios"] .exercise-meta a{display:none}
+html[data-theme="ios"] #tab-master .search-row input{border-radius:var(--r-s);min-height:44px;font-size:16px}
+html[data-theme="ios"] #tab-master .search-row button{border-radius:var(--r-s);min-height:44px}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-theme="ios"] *,html[data-theme="ios"] *::before,html[data-theme="ios"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+html[data-theme="ios"] .bold-reps .swipeb-hint{display:none}
+html[data-theme="ios"] .bold-reps .input-display{margin-top:34px}
+html[data-theme="ios"] .bold-reps .swipeb-hint{display:none}
+html[data-theme="ios"] .bold-reps .input-display{margin-top:34px}
+/* Antigravityレビュー修正 */
+html[data-theme="ios"] .exercise-meta>span:nth-last-child(-n+2){display:none}
+html[data-theme="ios"] .record-exec-btn{white-space:normal;font-size:14px;line-height:1.35}
+html[data-theme="ios"] .stat-value{font-size:clamp(24px,7.5vw,32px)}
+html[data-theme="ios"] #tab-workout>.bold-weight,html[data-theme="ios"] #tab-workout>.bold-reps{width:50%}
+html[data-theme="ios"] .bold-weight{margin-right:0}
+html[data-theme="ios"] .bold-reps .input-display{margin-top:22px}
+html[data-theme="ios"] header .sound-test-btn,html[data-theme="ios"] header button{min-height:36px;min-width:44px}
+html[data-theme="ios"] .sound-test-btn[title="アラーム音のテスト再生"]::before{content:"音確認";font-size:13px;font-weight:600}
+html[data-theme="ios"] .bold-weight .input-display,html[data-theme="ios"] .bold-reps .input-display{padding-left:24px;padding-right:24px}
+html[data-theme="ios"] #plateCalcBtn{color:var(--mock-accent-text)}
+html[data-theme="ios"] .cal-date.selected{box-shadow:none}
+html[data-theme="ios"] .mock-tab-enter{animation-duration:160ms!important}
+html[data-theme="ios"] .bold-hero-stat{padding-right:8px;margin-right:8px}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme="ios"] *,html[data-theme="ios"] *::before,html[data-theme="ios"] *::after{animation:none!important;transition:none!important}
+  html[data-theme="ios"] button:active{transform:none}
+}
+
+/* 表示崩れ修正 (2026-12-27): Craft V3で width:50%×2 + gap12px が
+   100%を超え回数カードが下段へ折り返していた。gap込みで収まる幅に戻す。
+   あわせてタブバーの左右余白と横溢れを明示的に保証する。 */
+html[data-theme="ios"] #tab-workout>.bold-weight,
+html[data-theme="ios"] #tab-workout>.bold-reps{
+  width:calc(50% - 6px);flex:0 0 calc(50% - 6px);
+  min-width:0;box-sizing:border-box;margin-right:0}
+html[data-theme="ios"] .bold-weight{border-radius:var(--r-l);border-right:1px solid var(--border)}
+html[data-theme="ios"] .bold-reps{border-radius:var(--r-l)}
+html[data-theme="ios"] body{overflow-x:clip}
+html:not([data-theme="senior"]) .nav-bar{
+  left:16px;right:16px;width:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
+@media (max-width:400px){
+  html:not([data-theme="senior"]) .nav-bar{left:12px;right:12px;max-width:calc(100vw - 24px)}
+}
+
+/* ============================================================
+   AUDIT FIX (2026-12-27) — 完成監査で見つけた崩れ・不整合の修正
+   iOSテーマのみ。senior・他テーマ不変。仕様は DESIGN.md。
+   ============================================================ */
+/* 1) 375px種目検索行: 入力が縮まず「＋種目追加」が画面外へ切れていた */
+html[data-theme="ios"] #tab-master .search-row{display:flex;gap:8px;box-sizing:border-box}
+html[data-theme="ios"] #tab-master .search-row input{flex:1 1 auto;min-width:0;width:auto}
+html[data-theme="ios"] #tab-master .add-ex-btn{flex:0 0 auto;white-space:nowrap;padding:0 12px}
+
+/* 2) フローティングタイマー: 巨大ピルがヒーロー/検索を覆っていた→1行コンパクト */
+html[data-theme="ios"] .floating-timer-bar{
+  left:12px;right:12px;transform:none;width:auto;box-sizing:border-box;
+  top:calc(70px + env(safe-area-inset-top));
+  border-radius:20px;padding:8px 12px;
+  display:none;align-items:center;justify-content:space-between;gap:8px}
+html[data-theme="ios"] .floating-timer-bar.show,
+html[data-theme="ios"] .floating-timer-bar.active{display:flex}
+html[data-theme="ios"] .ft-left{font-size:15px;font-weight:600;white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+html[data-theme="ios"] #floatingTimeLeft{font-size:17px!important;font-variant-numeric:tabular-nums}
+html[data-theme="ios"] .ft-controls{display:flex;gap:8px}
+html[data-theme="ios"] .ft-btn{min-height:44px;padding:0 12px;font-size:13px}
+
+/* 3) トースト: ヘッダーを覆っていた→タブバー上へ */
+html[data-theme="ios"] .toast{
+  top:auto;bottom:calc(96px + env(safe-area-inset-bottom));
+  max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;
+  transform:translateX(-50%) translateY(24px);opacity:0;pointer-events:none}
+html[data-theme="ios"] .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* 4) タップ領域44px（DESIGN仕様）: ヘッダー/小ボタン/閉じる/チップ */
+html[data-theme="ios"] header .sound-test-btn,
+html[data-theme="ios"] header button{min-height:44px}
+html[data-theme="ios"] .action-icon-btn{min-height:44px;padding-top:0;padding-bottom:0}
+html[data-theme="ios"] .close-modal{width:44px;height:44px;min-width:44px;border-radius:999px;flex:0 0 auto}
+html[data-theme="ios"] .pref-chip{min-height:44px}
+html[data-theme="ios"] .detail-toggle-btn{min-height:44px}
+html[data-theme="ios"] .unit-toggle button{min-height:36px;min-width:44px}
+/* ヘッダーが高くなった分、検索stickyの位置を合わせる */
+html[data-theme="ios"] #tab-master .search-row{top:calc(70px + env(safe-area-inset-top))}
+
+/* 5) 重量|回数コンソール: 高さ240pxの空洞を圧縮（基線は維持） */
+html[data-theme="ios"] .bold-weight,html[data-theme="ios"] .bold-reps{padding:12px 16px}
+html[data-theme="ios"] .bold-weight .input-group,html[data-theme="ios"] .bold-reps .input-group{gap:4px}
+html[data-theme="ios"] .bold-weight .input-display,html[data-theme="ios"] .bold-reps .input-display{min-height:56px;padding-top:4px;padding-bottom:4px}
+html[data-theme="ios"] .bold-reps .input-display{margin-top:14px}
+html[data-theme="ios"] .swipeb-hint{font-size:11px;line-height:1.4}
+
+/* 6) 記録ボタン: 2行折れ→即記録を細くし1行に収める */
+html[data-theme="ios"] .record-exec-btn{flex:1 1 auto;min-width:0;padding:12px 8px;font-size:14px;white-space:nowrap}
+html[data-theme="ios"] .record-skip-btn{flex:0 0 84px;padding:12px 4px}
+html[data-theme="ios"] .rb-chunk{white-space:nowrap}
+
+/* 7) 開始シートバー: 黒い巨大2行→1行56px */
+html[data-theme="ios"] #startSheetBtn{
+  min-height:56px;padding:12px 16px;font-size:15px;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:20px}
+
+/* 8) 統計・PRの任意着色を除去、単位はJSで小型化（.stat-unit） */
+html[data-theme="ios"] #modalPrWeight{color:var(--text-main)!important}
+html[data-theme="ios"] .pr-badge{background:color-mix(in srgb,#34C759 16%,transparent);color:#248A3D}
+@media (prefers-color-scheme:dark){html[data-theme="ios"] .pr-badge{color:#30D158}}
+html[data-theme="ios"] .stat-unit{font-size:.45em;font-weight:700;color:var(--label-2);margin-left:2px}
+
+/* 9) ピッカー行: 「今日実施」が語中で折れていた */
+html[data-theme="ios"] #exercisePickerList .exercise-row{display:flex;align-items:center;gap:8px;text-align:left}
+html[data-theme="ios"] #exercisePickerList .exercise-row>span:first-child{flex:1 1 auto;min-width:0}
+html[data-theme="ios"] #exercisePickerList .exercise-row>span:not(:first-child){flex:0 0 auto;white-space:nowrap}
+
+/* 10) ヒーローリング: ラベル無しの内側青リング（セット数/12）は誤読を招くため消す */
+html[data-theme="ios"] .bold-ring .prog2{display:none}
+
+/* 11) チャート切替: 選択状態を黒ピルで明示（青同士で判別不能だった） */
+html[data-theme="ios"] #btnChartWeight.accent,html[data-theme="ios"] #btnChart1RM.accent{
+  background:#000!important;color:#FFF!important}
+@media (prefers-color-scheme:dark){
+  html[data-theme="ios"] #btnChartWeight.accent,html[data-theme="ios"] #btnChart1RM.accent{
+    background:#FFF!important;color:#000!important}}
+
+/* 12) テーマ説明の不自然な折れを緩和 */
+html[data-theme="ios"] .theme-opt .tdesc{text-wrap:pretty}
+/* 監査再計測の追加修正: 375px開始シート省略・日付バッジ/編集のタップ領域 */
+@media (max-width:400px){html[data-theme="ios"] #startSheetBtn{font-size:14px}}
+html[data-theme="ios"] .date-badge{min-height:44px;display:flex;align-items:center}
+html[data-theme="ios"] .action-icon-btn{min-width:44px}
+html[data-theme="ios"] .record-exec-btn{font-size:clamp(11.5px,3.2vw,14px);letter-spacing:-.02em;overflow:hidden}
+html[data-theme="ios"] .record-skip-btn{flex-basis:76px}
+
+/* AUDIT FIX R2: Antigravity最終監査 Critical/High 対応 */
+html[data-theme="ios"] .cal-date.selected{color:#FFF!important}
+@media (prefers-color-scheme:dark){html[data-theme="ios"] .cal-date.selected{background:#FFF!important;color:#000!important}}
+html[data-theme="ios"] #summaryModal .modal-content{background:var(--card-bg)!important;border:1px solid var(--border)!important;color:var(--text-main)}
+html[data-theme="ios"] #summaryModal h3{color:var(--text-main)!important}
+html[data-theme="ios"] #summaryCardContent{color:var(--text-main)}
+html[data-theme="ios"] .close-btn{width:44px;height:44px;min-width:44px;border-radius:999px;background:var(--mock-fill);border:none;color:var(--text-sub);font-size:17px;flex:0 0 auto}
+html[data-theme="ios"] body.has-floating-timer #tab-master .search-row{top:calc(138px + env(safe-area-inset-top))}
+html[data-theme="ios"] #recommendBody button{white-space:normal!important;max-width:100%;box-sizing:border-box;text-align:left}
+html[data-theme="ios"] .routine-item-row input[type="number"]{padding:8px 4px!important;text-align:center;min-height:44px;box-sizing:border-box}
+html[data-theme="ios"] .search-input{padding-left:16px}
+html[data-theme="ios"] .bold-reps .input-display{margin-top:20px}
+html[data-theme="ios"] .rpe-chip,html[data-theme="ios"] .sug-pill,html[data-theme="ios"] .timer-btn{min-height:44px}
+html[data-theme="ios"] #plateTarget{min-height:44px}
+html[data-theme="ios"] .mock-check-fx circle{animation-duration:240ms!important;animation-timing-function:cubic-bezier(.32,.72,0,1)!important}
+html[data-theme="ios"] .toast{transition-duration:240ms!important}
+html[data-theme="ios"] .modal.open .modal-content{animation-duration:240ms!important;transition-duration:240ms!important}
+html[data-theme="ios"] .bold-ring .prog{transition-duration:240ms!important}
+html[data-theme="ios"] .bold-ring .track:nth-of-type(3){display:none}
+html[data-theme="ios"] .record-exec-btn{font-size:15px}
+
+/* ============================================================
+   FOCUS V4 (2026-12-27) — 密度を下げて記録に集中
+   ユーザー選択「密度を下げて記録に集中させる」。
+   課題: 記録ボタンがファーストビューでタブバー裏に隠れ毎回スクロール。
+   方針(Dropset参考): 開いた瞬間に 種目・重量・回数・記録 が1画面。
+   - ヒーロー139px → 1行サマリー56px
+   - カテゴリは常時表示をやめ種目ピッカーシート内へ(JSで移動、他テーマ復元)
+   - 種目カード圧縮(第Nセットを上段へ、目安は1行、リセットは前回行へ)
+   - コンソール圧縮、プレート計算は記録後の副次行へ
+   - 記録直下に副次行[休憩タイマー|RPE|プレート]、その下に今日のセット表
+   - セット行はコンパクト化、編集/削除はタップ/スワイプ/長押しで開く
+   - 成果サマリーへの出口を今日のセットカード末尾に追加
+   iOSテーマのみ。senior/他テーマは不変(JSがDOMを復元する)。
+   ============================================================ */
+
+/* --- 順序: 記録フローを先頭に、副次・開始系は下へ --- */
+html[data-theme="ios"] #boldHero{order:0}
+html[data-theme="ios"] #routineSessionBar{order:1}
+html[data-theme="ios"] .bold-exercise{order:2}
+html[data-theme="ios"] .bold-weight{order:3}
+html[data-theme="ios"] .bold-reps{order:4}
+html[data-theme="ios"] .record-action-row{order:5}
+html[data-theme="ios"] #timerCard{order:6}
+html[data-theme="ios"] #rpeToggleBtn{order:7}
+html[data-theme="ios"] #plateCalcBtn{order:8}
+html[data-theme="ios"] #rpeRow{order:9}
+html[data-theme="ios"] #todaySetsCard{order:10}
+html[data-theme="ios"] #startSheetBtn{order:11}
+html[data-theme="ios"] #onboardBanner{order:12}
+
+/* --- ヒーロー: 黒カード139px → 1行サマリー --- */
+html[data-theme="ios"] #boldHero{
+  min-height:56px;padding:8px 16px;border-radius:20px;gap:12px;align-items:center}
+html[data-theme="ios"] .bold-hero-main{display:flex;align-items:baseline;gap:12px;min-width:0}
+html[data-theme="ios"] .bold-hero-date{display:none}
+html[data-theme="ios"] .bold-hero-title{font-size:17px;font-weight:800;margin:0;white-space:nowrap}
+html[data-theme="ios"] .bold-hero-stats{display:flex;align-items:baseline;gap:12px;min-width:0}
+html[data-theme="ios"] .bold-hero-stat{display:flex;align-items:baseline;gap:4px;padding-right:0;margin-right:0;border-right:none;white-space:nowrap}
+html[data-theme="ios"] .bold-hero-stat b{font-size:17px;font-weight:800}
+html[data-theme="ios"] .bold-hero-stat span{font-size:11px}
+html[data-theme="ios"] .bold-ring{width:40px;height:40px}
+html[data-theme="ios"] .bold-ring svg{width:40px;height:40px}
+html[data-theme="ios"] .bold-ring-label b{font-size:11px}
+html[data-theme="ios"] .bold-ring-label span{display:none}
+@media (max-width:400px){
+  html[data-theme="ios"] .bold-hero-main{gap:8px}
+  html[data-theme="ios"] .bold-hero-stats{gap:8px}
+  html[data-theme="ios"] .bold-hero-stat b{font-size:15px}
+}
+
+/* --- ルーティン実行中バー: コンパクトに(記録を押し下げすぎない) --- */
+html[data-theme="ios"] #routineSessionBar{padding:0!important;font-size:13px}
+html[data-theme="ios"] #routineSessionBar .routine-session{padding:10px 12px;border-radius:20px}
+
+/* --- 種目カード圧縮 --- */
+html[data-theme="ios"] .bold-exercise{padding:10px 16px 12px;border-radius:20px}
+html[data-theme="ios"] .bold-exercise>div:first-child{margin-bottom:2px!important}
+html[data-theme="ios"] .bold-exercise .focus-hide-label{display:none}
+html[data-theme="ios"] .bold-exercise #currentSetLabel{font-size:15px;font-weight:800}
+html[data-theme="ios"] .bold-exercise .picker-display{
+  font-size:22px;font-weight:800;line-height:1.2;min-height:44px;
+  padding:4px 28px 4px 0;margin-bottom:0!important}
+html[data-theme="ios"] .bold-exercise .prev-info-bar{
+  margin-top:6px!important;margin-bottom:0!important;padding:8px 0 0!important;
+  font-size:13px;flex-wrap:wrap;gap:8px}
+html[data-theme="ios"] .bold-exercise .focus-reset-btn{
+  flex:0 0 auto;min-height:44px;padding:0 8px;font-size:13px;
+  background:transparent!important;color:var(--label-2)}
+html[data-theme="ios"] .bold-exercise .focus-empty-row{display:none}
+/* 目安(suggest): ラベル+3ピルを1行に */
+html[data-theme="ios"] #suggestRow{
+  margin-top:8px!important;display:flex;align-items:center;gap:8px}
+html[data-theme="ios"] #suggestRow>div:first-child{
+  font-size:11px!important;margin-bottom:0!important;white-space:nowrap;flex:0 0 auto}
+html[data-theme="ios"] #suggestRow>div:last-child{flex-wrap:nowrap!important;flex:1 1 auto;min-width:0}
+html[data-theme="ios"] #suggestRow .sug-pill{
+  flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- コンソール圧縮 --- */
+html[data-theme="ios"] .bold-weight,html[data-theme="ios"] .bold-reps{padding:10px 12px 8px}
+html[data-theme="ios"] .bold-weight .input-group>div:first-child{margin-bottom:2px!important;min-height:36px}
+html[data-theme="ios"] .bold-reps .section-label{
+  display:flex;align-items:center;min-height:40px;margin-bottom:2px}
+html[data-theme="ios"] .bold-weight .input-display,html[data-theme="ios"] .bold-reps .input-display{
+  min-height:58px;margin-top:0;padding:4px 2px;font-size:clamp(2.4rem,12vw,3rem)}
+html[data-theme="ios"] .swipeb-hint{margin-top:4px;font-size:11px;line-height:1.4}
+html[data-theme="ios"] .bold-weight .swipeb-prevchip{margin-top:2px}
+html[data-theme="ios"] .bold-weight:has(.swipeb-prevchip:not([hidden])) .swipeb-hint{display:none}
+
+/* --- 記録直後の副次行: [休憩タイマー|RPE|プレート] --- */
+html[data-theme="ios"] #timerCard,html[data-theme="ios"] #rpeToggleBtn,html[data-theme="ios"] #plateCalcBtn{
+  align-self:flex-start;box-sizing:border-box}
+html[data-theme="ios"] #timerCard{width:calc(40% - 8px);padding:0;background:transparent;border:none;box-shadow:none;margin-bottom:0}
+html[data-theme="ios"] #timerCard.focus-expanded{width:100%}
+html[data-theme="ios"] #timerCard>div:first-child{
+  display:flex;align-items:center;gap:6px;min-height:48px;padding:0 6px 0 12px;
+  background:var(--card-bg);border:1px solid var(--border);border-radius:16px;box-sizing:border-box}
+html[data-theme="ios"] #timerCard .section-label{
+  font-size:13px;font-weight:700;color:var(--text-main);white-space:nowrap;margin-bottom:0;min-width:0;
+  overflow:hidden;text-overflow:ellipsis}
+html[data-theme="ios"] #timerCard>div:first-child{cursor:pointer}
+html[data-theme="ios"] #tab-workout:has(#timerCard.focus-expanded) #rpeToggleBtn,
+html[data-theme="ios"] #tab-workout:has(#timerCard.focus-expanded) #plateCalcBtn{width:calc(50% - 6px)}
+/* H3: 有酸素ではプレートを隠し、残り2要素で幅を再配分 */
+html[data-theme="ios"] #tab-workout:has(.bold-weight.swipeb-cardio) #plateCalcBtn{display:none}
+html[data-theme="ios"] #tab-workout:has(.bold-weight.swipeb-cardio) #timerCard{width:calc(55% - 6px)}
+html[data-theme="ios"] #tab-workout:has(.bold-weight.swipeb-cardio) #rpeToggleBtn{width:calc(45% - 6px)}
+html[data-theme="ios"] #timerCurrentLabel{color:var(--label-2)!important;font-weight:600}
+html[data-theme="ios"] #timerToggleBtn{margin-left:auto;flex:0 0 auto;min-width:44px;min-height:44px;padding:0 6px;font-size:13px}
+html[data-theme="ios"] #timerWrap{margin-top:8px!important;padding:12px;background:var(--card-bg);border:1px solid var(--border);border-radius:16px}
+html[data-theme="ios"] #rpeToggleBtn{
+  width:calc(26% - 8px);min-height:48px;margin-bottom:0;padding:0 6px;
+  background:var(--card-bg);border:1px solid var(--border);border-radius:16px;
+  color:var(--text-main);font-size:13px;font-weight:700;white-space:nowrap}
+html[data-theme="ios"] #plateCalcBtn{
+  width:calc(34% - 8px);min-height:48px;margin:0;padding:0 6px;
+  background:var(--card-bg);border:1px solid var(--border);border-radius:16px;
+  color:var(--text-main);font-size:13px;font-weight:700;white-space:nowrap}
+html[data-theme="ios"] #rpeRow{margin-bottom:0!important;padding:4px 2px 0}
+
+/* --- 今日のセット表: コンパクト行+編集/削除は開いて出す --- */
+html[data-theme="ios"] #todaySetsCard{padding:14px 16px 8px;border-radius:20px}
+html[data-theme="ios"] #todaySetsCard>div:first-child{margin-bottom:4px!important}
+html[data-theme="ios"] #todayVolumeLine{margin-bottom:4px!important;font-size:13px}
+html[data-theme="ios"] .today-sets-list{gap:0}
+html[data-theme="ios"] .set-item-card{
+  padding:10px 4px;min-height:56px;align-items:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+html[data-theme="ios"] .set-item-info{flex:1 1 auto;min-width:0;font-size:15px}
+html[data-theme="ios"] .set-item-info>div:first-child{
+  font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="ios"] .set-item-actions{display:none;flex:0 0 auto;gap:6px}
+html[data-theme="ios"] .set-item-card.focus-revealed .set-item-actions{display:flex}
+.focus-set-menu-btn{display:none}
+html[data-theme="ios"] .focus-set-menu-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:44px;height:44px;margin-left:4px;border:none;border-radius:999px;
+  background:transparent;color:var(--label-2);font-size:18px;font-weight:800;cursor:pointer}
+html[data-theme="ios"] .set-item-card:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+/* 成果サマリーへの出口(セット表の末尾) */
+.focus-summary-btn{display:none}
+html[data-theme="ios"] .focus-summary-btn{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  min-height:48px;margin-top:4px;padding:0 4px;background:transparent;border:none;
+  border-top:1px solid var(--sep);color:var(--text-main);
+  font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+html[data-theme="ios"] .focus-summary-btn .focus-summary-chev{color:var(--label-2);font-size:18px}
+
+/* --- カテゴリ: ピッカーシート内では静かなチップ行 --- */
+html[data-theme="ios"] #exercisePickerModal #workoutCatScroll{
+  margin:0 0 12px;padding-bottom:4px}
+html[data-theme="ios"] #exercisePickerModal .cat-btn{min-height:44px;font-size:14px;padding:0 14px}
+
+html[data-theme="ios"] #suggestRow .sug-pill.reco{
+  border:1.5px solid var(--accent);color:var(--mock-accent-text);
+  background:color-mix(in srgb,var(--accent) 10%,transparent)}
+html[data-theme="ios"] #suggestRow>div:first-child{cursor:pointer}
+html[data-theme="ios"] #suggestRow.focus-basis-open{flex-wrap:wrap}
+html[data-theme="ios"] #suggestRow.focus-basis-open>div:first-child{flex:1 1 100%;white-space:normal}
+/* M5 ピッカーのアフォーダンス+カテゴリ横スクロールのフェード */
+html[data-theme="ios"] .bold-exercise .picker-display{
+  background:color-mix(in srgb,var(--text-main) 4%,transparent);
+  border-radius:12px;padding-left:12px;padding-right:36px}
+@media (prefers-color-scheme:dark){
+  html[data-theme="ios"] .bold-exercise .picker-display{background:rgba(255,255,255,.06)}
+  html[data-theme="ios"] #boldHero{background:#1C1C1E}
+}
+html[data-theme="ios"] #exercisePickerModal #workoutCatScroll{
+  -webkit-mask-image:linear-gradient(to right,#000 88%,transparent);
+  mask-image:linear-gradient(to right,#000 88%,transparent)}
+/* M6 0セット時は開始シートを上位へ */
+html[data-theme="ios"] #tab-workout.focus-zero-sets #startSheetBtn{order:1}
+/* M7 コントラスト */
+html[data-theme="ios"] .bold-exercise .prev-info-bar span{color:var(--mock-accent-text)}
+html[data-theme="ios"] .pr-badge{color:#14632E}
+@media (prefers-color-scheme:dark){html[data-theme="ios"] .pr-badge{color:#30D158}}
+/* Low: ヒーロー溢れ防止・RPEチップ1行・セット見出し・区切り統一 */
+html[data-theme="ios"] #boldHero{overflow:hidden}
+html[data-theme="ios"] .bold-hero-main{overflow:hidden}
+html[data-theme="ios"] .rpe-chip{padding:0 12px;font-size:13px}
+html[data-theme="ios"] #todayLogHeaderLabel{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="ios"] .set-item-card{border-bottom:1px solid var(--sep)!important}
+html[data-theme="kinetic"] .nav-bar{backdrop-filter:none;-webkit-backdrop-filter:none}
+    </style>
+    <script id="ios-layer-js">
+/* ============================================================
+   WORKOUT iOS LAYER (JS) — モック Focus V4 から本番へ移植 (2026-12-27)。既存関数は一切書き換えず、
+   ラップ（前後に演出を足す）だけで実装している。
+   シンプル(senior)テーマと prefers-reduced-motion では演出しない。
+   記録操作は即時実行され、演出は後追い（遅延ゼロ）。
+   ============================================================ */
+(function () {
+    'use strict';
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    function motionOK() {
+        return !(reduced && reduced.matches) &&
+            document.documentElement.getAttribute('data-theme') !== 'senior';
+    }
+    function dark() {
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    /* ---- iOS テーマのカテゴリ色・チャート色（既存テーブルへ追加のみ）---- */
+    try {
+        if (typeof THEME_CAT_COLORS !== 'undefined') {
+            THEME_CAT_COLORS.ios = { '胸': '#FF3B30', '背中': '#007AFF', '肩': '#AF52DE', '腕': '#FF9500', '脚': '#32ADE6', 'お尻': '#FF2D55', '腹筋': '#E6B800', '有酸素': '#34C759' };
+        }
+        if (typeof THEME_ACCENT_FALLBACK !== 'undefined') THEME_ACCENT_FALLBACK.ios = '#007AFF';
+        if (typeof THEME_CHART !== 'undefined') {
+            THEME_CHART.ios = dark()
+                ? { line: '#0A84FF', pointStroke: '#1C1C1E', grid: '#38383A', main: '#FFFFFF', sub: '#98989F' }
+                : { line: '#007AFF', pointStroke: '#FFFFFF', grid: '#E5E5EA', main: '#000000', sub: '#6E6E73' };
+        }
+    } catch (e) {}
+
+    /* ---- setTheme ラップ: iOS テーマの theme-color を正しくする ---- */
+    if (typeof setTheme === 'function') {
+        var origSetTheme = setTheme;
+        setTheme = function (t) {
+            origSetTheme.apply(this, arguments);
+            if (t === 'ios' && typeof syncIosDark === 'function') syncIosDark();
+        };
+    }
+
+
+
+    /* ---- 記録成功フィードバック: チェック描画 + 新規行ハイライト + 微振動 ---- */
+    function checkFx() {
+        document.querySelectorAll('.mock-check-fx').forEach(function (n) { n.remove(); });
+        var el = document.createElement('div');
+        el.className = 'mock-check-fx';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = '<svg viewBox="0 0 76 76" width="76" height="76">' +
+            '<circle cx="38" cy="38" r="36"></circle>' +
+            '<path d="M24 39 L34 49 L53 28"></path></svg>';
+        document.body.appendChild(el);
+        setTimeout(function () { el.classList.add('mock-check-out'); }, 480);
+        setTimeout(function () { el.remove(); }, 720);
+    }
+    if (typeof recordSet === 'function') {
+        var origRecordSet = recordSet;
+        recordSet = function (skipTimer) {
+            var before = 0;
+            try { before = (workoutLogs[currentDayStr] || []).length; } catch (e) {}
+            var result = origRecordSet.apply(this, arguments); // 記録は即時・演出は後追い
+            var after = before;
+            try { after = (workoutLogs[currentDayStr] || []).length; } catch (e) {}
+            if (after > before && motionOK()) {
+                checkFx();
+                var first = document.querySelector('#todaySetsList .set-item-card');
+                if (first) first.classList.add('mock-set-in');
+                if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+            }
+            return result;
+        };
+    }
+
+    /* ---- タブ切替: スプリング感のあるフェード+浮上（切替自体は即時）---- */
+    if (typeof switchTab === 'function') {
+        var origSwitchTab = switchTab;
+        switchTab = function (tabId) {
+            origSwitchTab.apply(this, arguments);
+            if (!motionOK()) return;
+            var pane = document.getElementById('tab-' + tabId);
+            if (!pane) return;
+            pane.classList.remove('mock-tab-enter');
+            void pane.offsetWidth; // アニメーション再始動
+            pane.classList.add('mock-tab-enter');
+            if (pane.__mockTabTimer) clearTimeout(pane.__mockTabTimer);
+            pane.__mockTabTimer = setTimeout(function () { pane.classList.remove('mock-tab-enter'); }, 200);
+        };
+    }
+
+    /* ---- カード展開/折りたたみ: 高さスプリング遷移 ---- */
+    function animateToggle(el, callOrig) {
+        if (el && el.__mockAnim) {
+            el.__mockAnim.cancel(); el.__mockAnim = null; el.style.overflow = ''; el.style.height = '';
+            if (el.__mockClosing) { el.__mockClosing = false; el.style.display = 'none'; }
+        }
+        if (!el || !motionOK() || !el.animate) { callOrig(); return; }
+        var beforeDisplay = el.style.display;
+        var beforeH = el.offsetHeight;
+        callOrig();
+        var afterDisplay = el.style.display;
+        var easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        if (afterDisplay === 'none' && beforeDisplay !== 'none' && beforeH > 0) {
+            el.style.display = beforeDisplay;
+            el.style.overflow = 'hidden';
+            var closing = el.animate(
+                [{ height: beforeH + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+                { duration: 200, easing: easing });
+            el.__mockAnim = closing; el.__mockClosing = true;
+            closing.onfinish = function () {
+                if (el.__mockAnim !== closing) return; // 連打で差し替え済みなら触らない
+                el.__mockAnim = null; el.__mockClosing = false;
+                el.style.display = 'none'; el.style.overflow = ''; el.style.height = '';
+            };
+        } else if (afterDisplay !== 'none' && beforeDisplay === 'none') {
+            var targetH = el.scrollHeight;
+            if (targetH > 0) {
+                el.style.overflow = 'hidden';
+                var opening = el.animate(
+                    [{ height: '0px', opacity: 0 }, { height: targetH + 'px', opacity: 1 }],
+                    { duration: 220, easing: easing });
+                el.__mockAnim = opening;
+                opening.onfinish = function () {
+                    if (el.__mockAnim !== opening) return;
+                    el.__mockAnim = null; el.style.overflow = ''; el.style.height = '';
+                };
+            }
+        }
+    }
+    if (typeof toggleCardCollapse === 'function') {
+        var origToggleCard = toggleCardCollapse;
+        var cardBodyIds = { routine: 'routineBody', recovery: 'recoveryWrap', catVol: 'catVolWrap' };
+        toggleCardCollapse = function (key) {
+            var el = document.getElementById(cardBodyIds[key] || '');
+            var self = this, args = arguments;
+            animateToggle(el, function () { origToggleCard.apply(self, args); });
+        };
+    }
+    [['toggleRecommendationCollapse', 'recommendBody'],
+     ['toggleTimerCard', 'timerWrap'],
+     ['toggleRpeRow', 'rpeRow']].forEach(function (pair) {
+        if (typeof window[pair[0]] !== 'function') return;
+        var orig = window[pair[0]];
+        window[pair[0]] = function () {
+            var el = document.getElementById(pair[1]);
+            var self = this, args = arguments;
+            animateToggle(el, function () { orig.apply(self, args); });
+        };
+    });
+
+    /* ---- 数字ロール: 重量・回数・ボリュームの変化方向に小さく滑る ---- */
+    function firstNumber(text) {
+        var m = (text || '').match(/-?[0-9][0-9,]*(?:\.[0-9]+)?/);
+        return m ? parseFloat(m[0].replace(/,/g, '')) : NaN;
+    }
+    function watchNumber(id) {
+        var el = document.getElementById(id);
+        if (!el || !window.MutationObserver) return;
+        var prev = firstNumber(el.textContent);
+        var running = null, lastAt = 0;
+        new MutationObserver(function () {
+            var next = firstNumber(el.textContent);
+            var now = Date.now();
+            var rapid = now - lastAt < 120; lastAt = now;
+            var swiping = el.closest && el.closest('.input-display.swiping');
+            if (!motionOK() || !el.animate || isNaN(next) || isNaN(prev) || next === prev || rapid || swiping) { prev = next; return; }
+            var dir = next > prev ? 1 : -1;
+            prev = next;
+            if (running) running.cancel();
+            running = el.animate(
+                [{ transform: 'translateY(' + (dir * 4) + 'px)', opacity: 0.75 },
+                 { transform: 'translateY(0)', opacity: 1 }],
+                { duration: 130, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }).observe(el, { childList: true, characterData: true, subtree: true });
+    }
+    ['weightValue', 'repsValue', 'statVolume', 'todayVolumeLine'].forEach(watchNumber);
+
+    /* ---- iOSテーマ: ダーク切替への動的追従（チャート色・theme-color）---- */
+    function syncIosDark(initial) {
+        if (document.documentElement.getAttribute('data-theme') !== 'ios') return;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark() ? '#000000' : '#F2F2F7');
+        try {
+            if (typeof THEME_CAT_COLORS !== 'undefined') {
+                THEME_CAT_COLORS.ios = dark()
+                    ? { '胸': '#FF453A', '背中': '#0A84FF', '肩': '#BF5AF2', '腕': '#FF9F0A', '脚': '#64D2FF', 'お尻': '#FF375F', '腹筋': '#FFD60A', '有酸素': '#30D158' }
+                    : { '胸': '#FF3B30', '背中': '#007AFF', '肩': '#AF52DE', '腕': '#FF9500', '脚': '#32ADE6', 'お尻': '#FF2D55', '腹筋': '#E6B800', '有酸素': '#34C759' };
+            }
+            if (typeof THEME_ACCENT_FALLBACK !== 'undefined') THEME_ACCENT_FALLBACK.ios = dark() ? '#0A84FF' : '#007AFF';
+            if (typeof THEME_CHART !== 'undefined') {
+                THEME_CHART.ios = dark()
+                    ? { line: '#0A84FF', pointStroke: '#1C1C1E', grid: '#38383A', main: '#FFFFFF', sub: '#98989F' }
+                    : { line: '#007AFF', pointStroke: '#FFFFFF', grid: '#E5E5EA', main: '#000000', sub: '#6E6E73' };
+            }
+            if (!initial && typeof renderCalendar === 'function') renderCalendar();
+            var modal = document.getElementById('exerciseModal');
+            if (!initial && modal && modal.classList.contains('open') && typeof currentDetailExName !== 'undefined' && currentDetailExName &&
+                typeof renderGrowthChartSvg === 'function') renderGrowthChartSvg(currentDetailExName);
+        } catch (e) {}
+    }
+    syncIosDark(true);
+    if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', syncIosDark);
+    }
+
+})();
+
+/* BOLD V2 JS: 今日ヒーロー注入＋カード分類＋ナビ改名（ios時のみ表示。
+   senior/他テーマではヒーロー非表示・ラベル復元。既存関数は無変更） */
+(function () {
+    'use strict';
+    var tab = document.getElementById('tab-workout');
+    if (!tab || document.getElementById('boldHero')) return;
+
+    /* カード分類（CSSの order / 横並び用） */
+    var picker = document.getElementById('exercisePickerBtn');
+    if (picker) { var c = picker.closest('.card'); if (c) c.classList.add('bold-exercise'); }
+    var w = document.getElementById('weightSwipeArea');
+    if (w) { var wc = w.closest('.card'); if (wc) wc.classList.add('bold-weight'); }
+    var r = document.getElementById('repsSwipeArea');
+    if (r) { var rc = r.closest('.card'); if (rc) rc.classList.add('bold-reps'); }
+
+    var hero = document.createElement('section');
+    hero.id = 'boldHero';
+    hero.setAttribute('aria-label', '今日のサマリー');
+    hero.innerHTML =
+        '<div class="bold-hero-main">' +
+          '<div class="bold-hero-date" id="boldHeroDate"></div>' +
+          '<div class="bold-hero-title" id="boldHeroTitle">今日</div>' +
+          '<div class="bold-hero-stats">' +
+            '<div class="bold-hero-stat"><b class="g" id="boldSets">0</b><span>セット</span></div>' +
+            '<div class="bold-hero-stat"><b class="b" id="boldVol">0</b><span id="boldVolUnit">kg 総負荷</span></div>' +
+            '<div class="bold-hero-stat"><b class="o" id="boldWeek">-</b><span>今週</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bold-ring" aria-hidden="true">' +
+          '<svg width="104" height="104" viewBox="0 0 104 104">' +
+            '<circle class="track" cx="52" cy="52" r="46" fill="none" stroke-width="10"/>' +
+            '<circle class="prog" id="boldRingWeek" cx="52" cy="52" r="46" fill="none" stroke-width="10"/>' +
+            '<circle class="track" cx="52" cy="52" r="34" fill="none" stroke-width="10"/>' +
+            '<circle class="prog2" id="boldRingSets" cx="52" cy="52" r="34" fill="none" stroke-width="10"/>' +
+          '</svg>' +
+          '<div class="bold-ring-label"><b id="boldRingPct">0%</b><span>週目標</span></div>' +
+        '</div>';
+    tab.insertBefore(hero, tab.firstChild);
+
+    function ring(el, ratio, radius) {
+        if (!el) return;
+        var circ = 2 * Math.PI * radius;
+        var clamped = Math.max(0, Math.min(1, ratio || 0));
+        el.style.strokeDasharray = circ.toFixed(1);
+        el.style.strokeDashoffset = (circ * (1 - clamped)).toFixed(1);
+    }
+    function update() {
+        try {
+            var sets = 0, vol = 0;
+            if (typeof workoutLogs !== 'undefined' && typeof currentDayStr !== 'undefined') {
+                var logs = workoutLogs[currentDayStr] || [];
+                sets = logs.length;
+                logs.forEach(function (s) { vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
+            }
+            var unit = (typeof wUnitPref === 'function') ? wUnitPref() : 'kg';
+            var volDisp = (typeof dispVol === 'function') ? dispVol(vol) : Math.round(vol);
+            document.getElementById('boldSets').textContent = sets;
+            document.getElementById('boldVol').textContent = volDisp.toLocaleString('ja-JP');
+            document.getElementById('boldVolUnit').textContent = unit + ' 総負荷';
+            var dayStr = (typeof currentDayStr !== 'undefined') ? currentDayStr : null;
+            var d = dayStr ? new Date(dayStr + 'T00:00:00') : new Date();
+            var days = ['日', '月', '火', '水', '木', '金', '土'];
+            document.getElementById('boldHeroDate').textContent =
+                (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + days[d.getDay()] + '曜日';
+            var isToday = (typeof getRealTodayStr !== 'function') || !dayStr || dayStr === getRealTodayStr();
+            document.getElementById('boldHeroTitle').textContent = isToday ? '今日' : 'その日';
+            /* 週目標は本番renderWeeklyGoalと同じ日曜起点で直接計算（記録直後も最新） */
+            var goal = (typeof getWeeklyGoal === 'function') ? getWeeklyGoal() : 3;
+            var done = 0;
+            if (typeof workoutLogs !== 'undefined' && typeof getRealTodayStr === 'function') {
+                var sun = new Date(getRealTodayStr() + 'T00:00:00');
+                sun.setDate(sun.getDate() - sun.getDay());
+                for (var i = 0; i < 7; i++) {
+                    var key = sun.getFullYear() + '-' + String(sun.getMonth() + 1).padStart(2, '0') + '-' + String(sun.getDate()).padStart(2, '0');
+                    if ((workoutLogs[key] || []).length > 0) done++;
+                    sun.setDate(sun.getDate() + 1);
+                }
+            }
+            document.getElementById('boldWeek').textContent = goal ? done + '/' + goal : '-';
+            ring(document.getElementById('boldRingWeek'), goal ? done / goal : 0, 46);
+            ring(document.getElementById('boldRingSets'), sets / 12, 34);
+            document.getElementById('boldRingPct').textContent =
+                (goal ? Math.round(done / goal * 100) : 0) + '%';
+        } catch (e) {}
+    }
+    update();
+    setTimeout(update, 600); setTimeout(update, 1800);
+    if (window.MutationObserver) {
+        var target = document.getElementById('todaySetsList');
+        if (target) new MutationObserver(update).observe(target, { childList: true, subtree: true });
+        var wgEl = document.getElementById('weeklyGoalText');
+        if (wgEl) new MutationObserver(update).observe(wgEl, { childList: true, characterData: true, subtree: true });
+    }
+    if (typeof recordSet === 'function') {
+        var prevRecord = recordSet;
+        recordSet = function () { var v = prevRecord.apply(this, arguments); setTimeout(update, 30); return v; };
+    }
+    if (typeof switchTab === 'function') {
+        var prevSwitch = switchTab;
+        switchTab = function () { var v = prevSwitch.apply(this, arguments); setTimeout(update, 30); return v; };
+    }
+
+    /* ナビ改名: ios時のみ 今日/履歴/種目、他テーマでは元の文言へ復元 */
+    var labels = { 'nav-workout': ['記録', '今日'], 'nav-calendar': ['カレンダー', '履歴'], 'nav-master': ['種目マスター', '種目'] };
+    function syncLabels() {
+        var ios = document.documentElement.getAttribute('data-theme') === 'ios';
+        Object.keys(labels).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var nodes = Array.prototype.filter.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+            if (nodes.length) nodes[nodes.length - 1].textContent = '\n            ' + labels[id][ios ? 1 : 0] + '\n        ';
+        });
+        if (ios) update();
+    }
+    syncLabels();
+    if (window.MutationObserver) {
+        new MutationObserver(syncLabels).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+})();
+
+
+
+/* 案B: 巨大数字スワイプ調整（iOSテーマのみ。senior/他テーマは従来操作のまま）
+   - 左右ドラッグ: 距離に応じて加速。刻み 重量1kg(2lb)/回数1（長押し・矢印キーも同刻み）
+   - 長押し: 左半分=− / 右半分=＋、押し続けで加速
+   - タップ: 直接入力（数値キーボード）
+   - 前回チップ1つだけ残す。既存 adjustWeight/adjustReps 経由で記録フロー不変 */
+(function () {
+    'use strict';
+    var wArea = document.getElementById('weightSwipeArea');
+    var rArea = document.getElementById('repsSwipeArea');
+    if (!wArea || !rArea || wArea.dataset.swipeb) return;
+    wArea.dataset.swipeb = '1'; rArea.dataset.swipeb = '1';
+
+    var HINT_KEY = 'workout_swipeb_hint_done_v1';
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function isIos() { return document.documentElement.getAttribute('data-theme') === 'ios'; }
+    function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+
+    /* --- 前回チップ + ヒント注入 --- */
+    var chip = document.createElement('button');
+    chip.type = 'button'; chip.className = 'swipeb-prevchip'; chip.hidden = true;
+    var wGroup = wArea.closest('.input-group');
+    if (wGroup) wGroup.appendChild(chip);
+
+    var hints = [];
+    [wArea, rArea].forEach(function (area) {
+        var g = area.closest('.input-group');
+        if (!g) return;
+        var h = document.createElement('div');
+        h.className = 'swipeb-hint';
+        h.textContent = 'スワイプ / タップ入力';
+        g.appendChild(h); hints.push(h);
+    });
+    var hintDone = false;
+    try { hintDone = !!localStorage.getItem(HINT_KEY); } catch (e) {}
+    if (hintDone) hints.forEach(function (h) { h.classList.add('gone'); });
+    function dismissHint() {
+        if (hintDone) return; hintDone = true;
+        try { localStorage.setItem(HINT_KEY, '1'); } catch (e) {}
+        hints.forEach(function (h) { h.classList.add('gone'); });
+    }
+
+    function prevSet() {
+        try {
+            var ex = document.getElementById('exerciseSelect').value;
+            var dates = Object.keys(workoutLogs).sort();
+            var last = null, lastDate = '';
+            dates.forEach(function (d) {
+                (workoutLogs[d] || []).forEach(function (s) {
+                    if (s.exerciseName === ex && d < currentDayStr) { last = s; lastDate = d; }
+                });
+            });
+            if (last) return last;
+            var today = (workoutLogs[currentDayStr] || []).filter(function (s) { return s.exerciseName === ex; });
+            return today.length ? today[today.length - 1] : null;
+        } catch (e) { return null; }
+    }
+    function syncChip() {
+        var p = prevSet();
+        if (!p) { chip.hidden = true; return; }
+        var cardio = (typeof currentExerciseIsCardio === 'function') && currentExerciseIsCardio();
+        var wTxt = cardio ? p.weight : ((typeof dispW === 'function') ? dispW(p.weight) : p.weight) + ((typeof wUnitPref === 'function') ? wUnitPref() : 'kg');
+        chip.textContent = '前回 ' + wTxt + ' × ' + p.reps + (cardio ? '分' : '回');
+        chip.hidden = false;
+    }
+    chip.addEventListener('click', function () {
+        var p = prevSet(); if (!p) return;
+        try {
+            var cardio = (typeof currentExerciseIsCardio === 'function') && currentExerciseIsCardio();
+            var targetDisp = cardio ? p.weight : dispW(p.weight);
+            var curDisp = cardio ? currentWeight : dispW(currentWeight);
+            if (targetDisp !== curDisp) adjustWeight(targetDisp - curDisp);
+            if (p.reps !== currentReps) adjustReps(p.reps - currentReps);
+        } catch (e) {}
+        buzz(); roll(wArea, 1); roll(rArea, 1);
+    });
+    function syncAria() {
+        var ios = isIos();
+        [[wArea,'weight'],[rArea,'reps']].forEach(function (pair) {
+            var area=pair[0], kind=pair[1];
+            if (!ios) { ['tabindex','role','aria-label','aria-valuemin','aria-valuenow','aria-valuetext'].forEach(function(a){area.removeAttribute(a);}); return; }
+            var cardio=(typeof currentExerciseIsCardio==='function')&&currentExerciseIsCardio();
+            var v=kind==='reps'?currentReps:(cardio?currentWeight:dispW(currentWeight));
+            area.setAttribute('tabindex','0'); area.setAttribute('role','slider');
+            area.setAttribute('aria-label', kind==='weight'?'重量。左右スワイプ、長押し、タップで入力':'回数。左右スワイプ、長押し、タップで入力');
+            area.setAttribute('aria-valuemin', kind==='reps'?'1':'0');
+            area.setAttribute('aria-valuenow', v);
+            area.setAttribute('aria-valuetext', v + (kind==='reps'?(cardio?'分':'回'):(cardio?' Lv/km':wUnitPref())));
+        });
+        var wc=wArea.closest('.card');
+        if (wc) wc.classList.toggle('swipeb-cardio', ios && (typeof currentExerciseIsCardio==='function') && currentExerciseIsCardio());
+    }
+    syncChip(); syncAria();
+    if (window.MutationObserver) new MutationObserver(function(){syncAria();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    var prevBar = document.getElementById('prevInfoBar');
+    if (prevBar && window.MutationObserver) new MutationObserver(function(){syncChip();syncAria();}).observe(prevBar, { childList: true, subtree: true });
+    setTimeout(syncChip, 800);
+
+    /* --- 数字ロール --- */
+    function numEl(area) {
+        var el = area.querySelector('#weightValue, #repsValue');
+        if (el && !el.classList.contains('swipeb-num')) el.classList.add('swipeb-num');
+        return el;
+    }
+    function roll(area, dir) {
+        if (reduced) return;
+        var el = numEl(area); if (!el || !el.animate) return;
+        if (el.__swipebAnim) { try{el.__swipebAnim.cancel();}catch(e){} }
+        el.__swipebAnim = el.animate([
+            { transform: 'translateY(' + (dir > 0 ? 10 : -10) + 'px)', opacity: .35 },
+            { transform: 'translateY(0)', opacity: 1 }
+        ], { duration: 160, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+
+    /* --- 直接入力 --- */
+    var activeCommit = null, activeInput = null, lastEditEnd = 0;
+    document.addEventListener('pointerdown', function (e) {
+        if (activeCommit && activeInput && !activeInput.contains(e.target)) activeCommit(true);
+    }, true);
+    function openInput(area, kind) {
+        if (area.querySelector('.swipeb-input')) return;
+        var el = numEl(area); if (!el) return;
+        var cardio = (typeof currentExerciseIsCardio === 'function') && currentExerciseIsCardio();
+        var cur = kind === 'weight'
+            ? (cardio ? currentWeight : dispW(currentWeight))
+            : currentReps;
+        var input = document.createElement('input');
+        input.className = 'swipeb-input';
+        input.type = 'text';
+        input.inputMode = kind === 'weight' ? 'decimal' : 'numeric';
+        input.value = cur;
+        input.setAttribute('aria-label', kind === 'weight' ? '重量を直接入力' : '回数を直接入力');
+        el.style.display = 'none';
+        area.removeAttribute('role'); area.removeAttribute('tabindex');
+        el.parentNode.insertBefore(input, el);
+        input.focus(); try { input.setSelectionRange(0, 9999); } catch (e) { input.select(); }
+        var done = false;
+        function commit(save) {
+            if (done) return; done = true;
+            var v = parseFloat(String(input.value).replace(/[０-９．，]/g, function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(',', '.'));
+            input.remove(); el.style.display = ''; activeCommit = null; activeInput = null; lastEditEnd = Date.now(); syncAria();
+            if (save && isFinite(v)) {
+                if (kind === 'weight') {
+                    v = Math.max(0, Math.round(v * 10) / 10);
+                    var curDisp = cardio ? currentWeight : dispW(currentWeight);
+                    if (v !== curDisp) { adjustWeight(v - curDisp); roll(area, v > curDisp ? 1 : -1); }
+                } else {
+                    v = Math.max(1, Math.round(v));
+                    if (v !== currentReps) { adjustReps(v - currentReps); roll(area, v > currentReps ? 1 : -1); }
+                }
+                buzz();
+            }
+            if (typeof updateDisplayValues === 'function') updateDisplayValues();
+        }
+        activeCommit = commit; activeInput = input;
+        input.addEventListener('blur', function () { commit(true); });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+            else if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+            e.stopPropagation();
+        });
+        ['pointerdown', 'pointermove', 'pointerup', 'touchstart'].forEach(function (t) {
+            input.addEventListener(t, function (e) { e.stopPropagation(); });
+        });
+    }
+
+    /* --- ジェスチャ --- */
+    function setup(area, kind) {
+        ['l', 'r'].forEach(function (side) {
+            var g = document.createElement('span');
+            g.className = 'swipeb-ghost ' + side;
+            g.textContent = side === 'l' ? '−' : '＋';
+            g.setAttribute('aria-hidden', 'true');
+            area.appendChild(g);
+        });
+
+        function stepValue() {
+            if (kind === 'reps') return 1;
+            var cardio = (typeof currentExerciseIsCardio === 'function') && currentExerciseIsCardio();
+            if (cardio) return 0.5;
+            return (typeof isLbUnit === 'function' && isLbUnit()) ? 2 : 1;
+        }
+        function fineValue() {
+            return stepValue(); /* 長押しもドラッグと同刻み（1kg/2lb/回数1/有酸素0.5）で統一 */
+        }
+        function applySteps(n, fine, discrete) {
+            if (!n) return;
+            if (kind === 'weight') adjustWeight(n * (fine ? fineValue() : stepValue()));
+            else adjustReps(n);
+            if (discrete) roll(area, n > 0 ? 1 : -1);
+            buzz(); dismissHint(); syncAria();
+        }
+        area.addEventListener('keydown', function (e) {
+            if (!isIos()) return;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); applySteps(1); }
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); applySteps(-1); }
+            else if (e.key === 'Enter') { e.preventDefault(); openInput(area, kind); }
+        });
+
+        var st = null;
+        function clearTimers() {
+            if (!st) return;
+            clearTimeout(st.longTimer); clearTimeout(st.repeatTimer);
+        }
+        function startRepeat(dir) {
+            st.longPressed = true;
+            area.classList.add('swipeb-active', dir < 0 ? 'swipeb-dir-l' : 'swipeb-dir-r');
+            var delay = 240;
+            (function tick() {
+                if (!st) return;
+                applySteps(dir, true, false);
+                delay = Math.max(55, delay * 0.82);
+                st.repeatTimer = setTimeout(tick, delay);
+            })();
+        }
+        area.addEventListener('pointerdown', function (e) {
+            if (!isIos() || st) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (Date.now() - lastEditEnd < 350) return; /* 入力確定タップで再オープンしない */
+            if (e.target.classList && e.target.classList.contains('swipeb-input')) return;
+            e.stopImmediatePropagation();
+            st = {
+                id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: Date.now(),
+                applied: 0, moved: false, base: (kind==='reps'?currentReps:(((typeof currentExerciseIsCardio==='function')&&currentExerciseIsCardio())?currentWeight:dispW(currentWeight))), longPressed: false, longTimer: null, repeatTimer: null
+            };
+            var rect = area.getBoundingClientRect();
+            var dir = (e.clientX - rect.left) < rect.width / 2 ? -1 : 1;
+            st.longTimer = setTimeout(function () {
+                if (st && !st.moved) startRepeat(dir);
+            }, 380);
+        }, true);
+        area.addEventListener('pointermove', function (e) {
+            if (!st || e.pointerId !== st.id) return;
+            e.stopImmediatePropagation();
+            var dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+            if (!st.moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            if (st.longPressed) { if (Math.hypot(dx, dy) > 24) end(e, true); return; }
+            if (!st.moved && Math.abs(dx) < Math.abs(dy) * 1.2) { /* 縦スクロール優先 */
+                clearTimers(); st = null;
+                area.classList.remove('swipeb-active', 'swipeb-dir-l', 'swipeb-dir-r');
+                return;
+            }
+            if (!st.moved) { try { area.setPointerCapture(e.pointerId); } catch (err) {} }
+            st.moved = true;
+            clearTimeout(st.longTimer);
+            area.classList.add('swipeb-active');
+            area.classList.toggle('swipeb-dir-l', dx < -4);
+            area.classList.toggle('swipeb-dir-r', dx > 4);
+            /* 距離で加速: 重量は1kg刻みなので10px/刻み+強い二次項（28px≈+3kg、150px≈+22kg）、回数は従来14px/刻み */
+            var a = Math.abs(dx);
+            var pxPer = kind === 'weight' ? 10 : 14;
+            var accel = kind === 'weight' ? 55 : 75;
+            var target = Math.sign(dx) * Math.floor(a / pxPer + Math.pow(a / accel, 2));
+            if (target !== st.applied) {
+                /* 基準値からの目標値で計算し、下限クランプ後の折り返しワープを防ぐ */
+                var cardio2 = (typeof currentExerciseIsCardio === 'function') && currentExerciseIsCardio();
+                var desired = Math.max(kind === 'reps' ? 1 : 0, Math.round((st.base + target * stepValue()) * 10) / 10);
+                var cur = kind === 'reps' ? currentReps : (cardio2 ? currentWeight : dispW(currentWeight));
+                var delta = Math.round((desired - cur) * 10) / 10;
+                if (Math.abs(delta) > 1e-6) {
+                    if (kind === 'weight') adjustWeight(delta); else adjustReps(delta);
+                    buzz(); dismissHint(); syncAria();
+                }
+                st.applied = target;
+            }
+            if (!reduced) {
+                var el = numEl(area);
+                if (el) el.style.transform = 'translateX(' + Math.max(-8, Math.min(8, dx * 0.08)) + 'px) scale(1.03)';
+            }
+        }, true);
+        function end(e, cancelled) {
+            if (!st || (e.pointerId !== undefined && e.pointerId !== st.id)) return;
+            e.stopImmediatePropagation();
+            var wasTap = !cancelled && !st.moved && !st.longPressed;
+            clearTimers(); st = null;
+            area.classList.remove('swipeb-active', 'swipeb-dir-l', 'swipeb-dir-r');
+            var el = numEl(area);
+            if (el) {
+                el.style.transition = reduced ? '' : 'transform .22s cubic-bezier(.22,1,.36,1)';
+                el.style.transform = '';
+                setTimeout(function () { el.style.transition = ''; }, 240);
+            }
+            if (wasTap) openInput(area, kind);
+        }
+        area.addEventListener('pointerup', function (e) { end(e, false); }, true);
+        area.addEventListener('pointercancel', function (e) { end(e, true); }, true);
+        ['touchstart','touchmove','mousedown'].forEach(function(t){
+            area.addEventListener(t, function(e){ if (isIos()) e.stopImmediatePropagation(); }, true);
+        });
+        area.addEventListener('contextmenu', function (e) { if (isIos()) e.preventDefault(); });
+    }
+    setup(wArea, 'weight');
+    setup(rArea, 'reps');
+})();
+
+/* CRAFT V3 JS: iOSテーマ時のみ絵文字アイコンと冗長ラベルを除去。
+   機能記号(★✕✓)は対象外。他テーマでは原文復元（senior不変）。 */
+(function(){
+  var EMOJI=/[\u{1F000}-\u{1FAFF}\uFE0F]/gu;
+  var saved=new WeakMap(), timer=null;
+  function isIos(){return document.documentElement.getAttribute('data-theme')==='ios';}
+  function clean(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+    while(n=w.nextNode()){
+      var p=n.parentElement; if(!p||p.closest('script,style,textarea,#howtoModal,#diagResult'))continue;
+      var t=n.nodeValue; if(!t)continue;
+      if(!/[\u{1F000}-\u{1FAFF}]|\(WEIGHT\)|\(REPS\)|\(TIME\)/u.test(t))continue;
+      var c=t.replace(EMOJI,'').replace(/^\s+/,'')
+        .replace('重量 (WEIGHT)','重量').replace('回数 (REPS)','回数').replace('時間 (TIME)','時間');
+      if(c!==t){ if(!saved.has(n))saved.set(n,t); n.nodeValue=c; }
+    }
+  }
+  function restore(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+    while(n=w.nextNode()){ if(saved.has(n)){n.nodeValue=saved.get(n);saved.delete(n);} }
+  }
+  function apply(){ if(isIos())clean(document.body); else restore(document.body); }
+  function schedule(){ if(!isIos()&&saved.size===0)return; clearTimeout(timer); timer=setTimeout(apply,30); }
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  apply();
+})();
+
+/* AUDIT FIX JS (2026-12-27): iOSテーマのみ。
+   1) Craft V3の絵文字除去が漏らしたBMP記号(⚡⏱⚙🏆等)とplaceholder内絵文字を除去
+   2) 統計数字の単位(kg/日)を小型化（DESIGN: 単位は数字の0.45倍）
+   3) フォームガイド外部画像が読めない時の壊れたアイコン+巨大altを隠す
+   他テーマでは原文復元（senior不変）。 */
+(function(){
+  var EMOJI=/[\u{1F000}-\u{1FAFF}\uFE0F⚡⏱⚙🏁🏆🔍✨⚖✏⚠📋📥]/gu;
+  var saved=new WeakMap(), savedPh=new WeakMap(), timer=null;
+  function isIos(){return document.documentElement.getAttribute('data-theme')==='ios';}
+  function clean(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while(n=w.nextNode()){
+      var p=n.parentElement; if(!p||p.closest('script,style,textarea,#howtoModal,#diagResult'))continue;
+      var t=n.nodeValue; if(!t||!EMOJI.test(t))continue; EMOJI.lastIndex=0;
+      var c=t.replace(EMOJI,'').replace(/^\s+/,'');
+      if(c!==t){ if(!saved.has(n))saved.set(n,t); n.nodeValue=c; }
+    }
+    document.querySelectorAll('input[placeholder]').forEach(function(el){
+      var t=el.getAttribute('placeholder'); if(!t||!EMOJI.test(t))return; EMOJI.lastIndex=0;
+      if(!savedPh.has(el))savedPh.set(el,t);
+      el.setAttribute('placeholder',t.replace(EMOJI,'').replace(/^\s+/,''));
+    });
+    /* 統計単位の小型化: "14,213 kg" / "11日" / "40kg" */
+    ['statVolume','statDays','modalPrWeight','modal1rm'].forEach(function(id){
+      var el=document.getElementById(id); if(!el||el.querySelector('.stat-unit'))return;
+      var m=(el.textContent||'').trim().match(/^([\d,]+(?:\.\d+)?)\s*(kg|lb|日|回)$/);
+      if(m) el.innerHTML=m[1]+'<span class="stat-unit">'+m[2]+'</span>';
+    });
+  }
+  function restore(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while(n=w.nextNode()){ if(saved.has(n)){n.nodeValue=saved.get(n);saved.delete(n);} }
+    document.querySelectorAll('input[placeholder]').forEach(function(el){
+      if(savedPh.has(el)){el.setAttribute('placeholder',savedPh.get(el));savedPh.delete(el);}
+    });
+    document.querySelectorAll('.stat-unit').forEach(function(s){
+      s.replaceWith(document.createTextNode(s.textContent));
+    });
+  }
+  function apply(){ if(isIos())clean(); else restore(); }
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,30); }
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(function(muts){
+    /* 自分の単位ラップで無限ループしないよう、stat-unit追加だけの変化は無視 */
+    var relevant=muts.some(function(m){
+      return ![...m.addedNodes].every(function(x){return x.nodeType===1&&x.classList&&x.classList.contains('stat-unit');});
+    });
+    if(relevant) schedule();
+  }).observe(document.body,{childList:true,subtree:true});
+  /* 壊れたフォームガイド画像を隠す（iOSのみ・他テーマは従来表示） */
+  document.addEventListener('error',function(e){
+    var t=e.target;
+    if(isIos()&&t&&t.tagName==='IMG'&&t.closest('#exGuideBody,#exGuideCard')) t.style.display='none';
+  },true);
+  apply();
+})();
+/* AUDIT FIX R2 JS: 記録ボタン短縮(120s/2桁セットでも1行)・画像wrap非表示と復元 */
+(function(){
+  function isIos(){return document.documentElement.getAttribute('data-theme')==='ios';}
+  var timer=null;
+  function apply(){
+    var el=document.getElementById('recordBtnText'); if(!el)return;
+    var m=(el.textContent||'').match(/第\s*(\d+)\s*セットを記録\s*&\s*(\d+)秒タイマー開始/);
+    if(isIos()&&m){
+      var short='第'+m[1]+'セット記録・'+m[2]+'s';
+      if(el.textContent!==short) el.textContent=short;
+    }else if(!isIos()){
+      var m2=(el.textContent||'').match(/第(\d+)セット記録・(\d+)s/);
+      if(m2) el.innerHTML='<span class="rb-chunk">第 '+m2[1]+' セットを記録 &</span> <span class="rb-chunk">'+m2[2]+'秒タイマー開始</span>';
+    }
+    if(!isIos()){
+      document.querySelectorAll('[data-audit-hidden]').forEach(function(x){
+        x.style.display=''; x.removeAttribute('data-audit-hidden');
+      });
+    }
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(apply,30);}
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
+  document.addEventListener('error',function(e){
+    var t=e.target;
+    if(isIos()&&t&&t.tagName==='IMG'){
+      var wrap=t.closest('.ex-anim-wrap');
+      if(wrap&&!wrap.hasAttribute('data-audit-hidden')){
+        wrap.setAttribute('data-audit-hidden','1'); wrap.style.display='none';
+      }
+    }
+  },true);
+  apply();
+})();
+/* FOCUS V4 JS: 密度低下のためのDOM再配置(iOSテーマ時のみ)。
+   - カテゴリチップを種目ピッカーシート内へ移動。他テーマでは元の位置へ復元。
+     シート内のカテゴリは「一時フィルタ」で、本体の種目・入力値・
+     exerciseSelectの選択肢には触れない(キャンセルで元に戻る/ルーティン安全)。
+   - 第Nセットを種目カード上段へ、リセットは第2セット以降のみ上段に表示
+   - プレート計算を記録直後の副次行へ移動(有酸素時はCSSで非表示)
+   - 目安ラベル短縮(根拠はラベルタップで表示)、タイマー/RPEラベル短縮
+   - セット行: ⋯ボタン/タップ/左スワイプ/長押しで編集・削除を開く
+   - 成果サマリー出口ボタンを今日のセットカード末尾に追加
+   senior/他テーマでは全て復元し従来表示に戻す。既存関数は無変更(ラップのみ)。 */
+(function () {
+    'use strict';
+    function isIos() { return document.documentElement.getAttribute('data-theme') === 'ios'; }
+    var applied = false;
+
+    var cat = document.getElementById('workoutCatScroll');
+    var pickerModal = document.getElementById('exercisePickerModal');
+    var pickerSearch = document.getElementById('exercisePickerSearch');
+    var catHome = document.createComment('focus-cat-home');
+    if (cat && cat.parentNode) cat.parentNode.insertBefore(catHome, cat);
+
+    var plate = document.getElementById('plateCalcBtn');
+    var plateHome = document.createComment('focus-plate-home');
+    if (plate && plate.parentNode) plate.parentNode.insertBefore(plateHome, plate);
+
+    var exerciseCard = document.querySelector('.bold-exercise');
+    var headerRow = exerciseCard ? exerciseCard.querySelector(':scope > div:first-child') : null;
+    var headerLabel = headerRow ? headerRow.querySelector('.section-label') : null;
+    var setLabel = document.getElementById('currentSetLabel');
+    var setRow = setLabel ? setLabel.parentNode : null;
+    var resetBtn = setRow ? setRow.querySelector('button') : null;
+    var detailBtn = exerciseCard ? exerciseCard.querySelector('button[onclick*="openCurrentExerciseChart"]') : null;
+    var addBtn = exerciseCard ? exerciseCard.querySelector('button[onclick*="openAddExerciseModal"]') : null;
+    /* 原文は絵文字込みで固定(Craft/Auditの絵文字除去より後に退避すると
+       他テーマ復元時に絵文字が永久消失するため) */
+    var origText = new WeakMap();
+    if (detailBtn) origText.set(detailBtn, '📈 成長曲線・詳細');
+    if (addBtn) origText.set(addBtn, '＋ 種目追加');
+    if (resetBtn) origText.set(resetBtn, 'セット数リセット');
+    if (plate) origText.set(plate, '🏋️ プレート計算');
+
+    /* 成果サマリー出口(常設DOM、表示はCSSでiOSのみ) */
+    var todayCard = document.getElementById('todaySetsCard');
+    if (todayCard && !todayCard.querySelector('.focus-summary-btn')) {
+        var summaryBtn = document.createElement('button');
+        summaryBtn.type = 'button';
+        summaryBtn.className = 'focus-summary-btn';
+        summaryBtn.innerHTML = '<span>本日の成果サマリー</span><span class="focus-summary-chev">›</span>';
+        summaryBtn.addEventListener('click', function () {
+            if (typeof openSummaryModal === 'function') openSummaryModal();
+        });
+        todayCard.appendChild(summaryBtn);
+    }
+
+    function setText(el, text) {
+        if (el && el.textContent !== text) el.textContent = text;
+    }
+    function restoreText(btn) {
+        if (btn && origText.has(btn)) setText(btn, origText.get(btn));
+    }
+
+    function apply() {
+        if (applied) return;
+        applied = true;
+        if (cat && pickerModal && pickerSearch) {
+            pickerSearch.parentNode.insertBefore(cat, pickerSearch);
+        }
+        var tab = document.getElementById('tab-workout');
+        if (plate && tab) tab.appendChild(plate);
+        setText(plate, 'プレート');
+        if (headerLabel) headerLabel.classList.add('focus-hide-label');
+        if (headerRow && setLabel) headerRow.insertBefore(setLabel, headerRow.firstChild);
+        if (headerRow && resetBtn) {
+            resetBtn.classList.add('focus-reset-btn');
+            headerRow.insertBefore(resetBtn, setLabel ? setLabel.nextSibling : headerRow.firstChild);
+        }
+        if (setRow) setRow.classList.add('focus-empty-row');
+        setText(detailBtn, '詳細');
+        setText(addBtn, '＋追加');
+        setText(resetBtn, 'リセット');
+        shortenLabels();
+        decorateSetRows();
+    }
+    function restore() {
+        if (!applied) return;
+        applied = false;
+        if (cat && catHome.parentNode) catHome.parentNode.insertBefore(cat, catHome.nextSibling);
+        if (plate && plateHome.parentNode) plateHome.parentNode.insertBefore(plate, plateHome.nextSibling);
+        if (headerLabel) headerLabel.classList.remove('focus-hide-label');
+        if (setRow && setLabel) setRow.insertBefore(setLabel, setRow.firstChild);
+        if (setRow && resetBtn) {
+            resetBtn.classList.remove('focus-reset-btn');
+            resetBtn.style.display = '';
+            setRow.appendChild(resetBtn);
+        }
+        if (setRow) setRow.classList.remove('focus-empty-row');
+        [detailBtn, addBtn, resetBtn, plate].forEach(restoreText);
+        var timerLabel = document.querySelector('#timerCard .section-label');
+        if (timerLabel && timerLabel.firstChild && timerLabel.firstChild.nodeType === 3) {
+            timerLabel.firstChild.textContent = '休憩タイマー設定 ';
+        }
+        if (typeof syncTimerCurrentLabel === 'function') { try { syncTimerCurrentLabel(); } catch (e) {} }
+        var tBtn = document.getElementById('timerToggleBtn');
+        if (tBtn) {
+            tBtn.removeAttribute('aria-label');
+            setText(tBtn, (timerWrap && timerWrap.style.display !== 'none') ? '▴ 閉じる' : '▾ 開く');
+        }
+        var rBtn = document.getElementById('rpeToggleBtn');
+        if (rBtn) {
+            var rpeRow = document.getElementById('rpeRow');
+            setText(rBtn, (rpeRow && rpeRow.style.display !== 'none')
+                ? '− 詳細（きつさ RPE）を閉じる' : '＋ 詳細（きつさ RPE）');
+        }
+        var timerCardEl = document.getElementById('timerCard');
+        if (timerCardEl) timerCardEl.classList.remove('focus-expanded');
+        var suggest = document.getElementById('suggestRow');
+        if (suggest) suggest.classList.remove('focus-basis-open');
+        if (typeof renderWeightSuggestion === 'function') { try { renderWeightSuggestion(); } catch (e) {} }
+        document.querySelectorAll('.set-item-card.focus-revealed').forEach(function (r) {
+            r.classList.remove('focus-revealed');
+        });
+        decorateSetRows();
+    }
+    function sync() { if (isIos()) apply(); else restore(); }
+
+    /* --- ラベル短縮(副次行・目安)。同値代入を避けObserver無限ループを防ぐ --- */
+    function shortenLabels() {
+        if (!isIos()) return;
+        var timerLabel = document.querySelector('#timerCard .section-label');
+        if (timerLabel) {
+            var node = timerLabel.firstChild;
+            if (node && node.nodeType === 3 && node.textContent.indexOf('休憩タイマー設定') >= 0) {
+                node.textContent = '休憩 ';
+            }
+            var cur = document.getElementById('timerCurrentLabel');
+            if (cur) {
+                var m = cur.textContent.match(/(\d+)\s*秒/);
+                if (m) setText(cur, m[1] + 's');
+            }
+        }
+        var timerBtn = document.getElementById('timerToggleBtn');
+        if (timerBtn) {
+            var tOpen = timerWrap && timerWrap.style.display !== 'none';
+            setText(timerBtn, tOpen ? '▴' : '▾');
+            if (timerBtn.getAttribute('aria-label') !== '休憩タイマー設定') {
+                timerBtn.setAttribute('aria-label', '休憩タイマー設定');
+            }
+        }
+        var rpeBtn = document.getElementById('rpeToggleBtn');
+        if (rpeBtn) {
+            var rpeRowEl = document.getElementById('rpeRow');
+            var open = rpeRowEl && rpeRowEl.style.display !== 'none';
+            setText(rpeBtn, open ? 'RPE −' : 'RPE ＋');
+        }
+        var suggest = document.getElementById('suggestRow');
+        if (suggest && suggest.style.display !== 'none') {
+            var lab = suggest.querySelector(':scope > div:first-child');
+            if (lab && lab.textContent !== '目安' && !suggest.classList.contains('focus-basis-open')) {
+                lab.dataset.basis = lab.textContent;
+                lab.title = lab.textContent;
+                lab.textContent = '目安';
+            }
+        }
+        /* リセットは第2セット以降のみ(第1セットでは無意味なノイズ+誤タップ源) */
+        if (resetBtn && setLabel) {
+            var isFirst = /第\s*1\s*セット/.test(setLabel.textContent);
+            resetBtn.style.display = isFirst ? 'none' : '';
+        }
+        /* 0セット時は開始シートを上位へ(CSS order切替) */
+        var tab = document.getElementById('tab-workout');
+        var badge = document.getElementById('todayTotalSetsBadge');
+        if (tab && badge) {
+            tab.classList.toggle('focus-zero-sets', /全\s*0\s*セット/.test(badge.textContent));
+        }
+    }
+    var labelTimer = null;
+    function scheduleLabels() {
+        clearTimeout(labelTimer);
+        labelTimer = setTimeout(function () { shortenLabels(); decorateSetRows(); }, 30);
+    }
+    /* 長文フラッシュ防止: トグル系は実行直後に同期短縮 */
+    ['toggleRpeRow', 'toggleTimerCard', 'setTimer', 'renderWeightSuggestion'].forEach(function (name) {
+        if (typeof window[name] === 'function') {
+            var prev = window[name];
+            window[name] = function () {
+                var v = prev.apply(this, arguments);
+                shortenLabels();
+                return v;
+            };
+        }
+    });
+    /* 目安ラベルタップで根拠を表示/非表示 */
+    var suggestEl0 = document.getElementById('suggestRow');
+    if (suggestEl0) {
+        suggestEl0.addEventListener('click', function (e) {
+            if (!isIos()) return;
+            var lab = suggestEl0.querySelector(':scope > div:first-child');
+            if (!lab || e.target !== lab) return;
+            var open = suggestEl0.classList.toggle('focus-basis-open');
+            lab.textContent = open ? (lab.dataset.basis || lab.title || '目安') : '目安';
+        });
+    }
+    /* タイマー副次ピル全体をタップ可能に(ラベル側のデッドゾーン解消) */
+    var timerCard0 = document.getElementById('timerCard');
+    if (timerCard0) {
+        timerCard0.addEventListener('click', function (e) {
+            if (!isIos()) return;
+            if (e.target.closest('#timerToggleBtn') || e.target.closest('#timerWrap')) return;
+            if (e.target.closest('div') === timerCard0.querySelector(':scope > div:first-child') ||
+                timerCard0.querySelector(':scope > div:first-child').contains(e.target)) {
+                if (typeof toggleTimerCard === 'function') toggleTimerCard();
+            }
+        });
+    }
+
+    /* --- タイマー展開時は副次行から全幅へ --- */
+    var timerWrap = document.getElementById('timerWrap');
+    function syncTimerExpanded() {
+        var timerCard = document.getElementById('timerCard');
+        if (!timerCard || !timerWrap) return;
+        timerCard.classList.toggle('focus-expanded', isIos() && timerWrap.style.display !== 'none');
+    }
+    if (timerWrap && window.MutationObserver) {
+        new MutationObserver(function () { syncTimerExpanded(); scheduleLabels(); })
+            .observe(timerWrap, { attributes: true, attributeFilter: ['style'] });
+    }
+    var rpeRowObs = document.getElementById('rpeRow');
+    if (rpeRowObs && window.MutationObserver) {
+        new MutationObserver(scheduleLabels)
+            .observe(rpeRowObs, { attributes: true, attributeFilter: ['style'] });
+    }
+
+    /* --- ピッカー内カテゴリ: 一時フィルタ(本体に触れない) --- */
+    var pickerCat = '全て';
+    var prevFilterWorkoutCat = (typeof filterWorkoutCat === 'function') ? filterWorkoutCat : null;
+    function syncCatActive() {
+        if (!cat) return;
+        cat.querySelectorAll('.cat-btn').forEach(function (b) {
+            b.classList.toggle('active', b.textContent.trim() === pickerCat);
+        });
+    }
+    function renderPickerTemp() {
+        var listEl = document.getElementById('exercisePickerList');
+        var select = document.getElementById('exerciseSelect');
+        if (!listEl || !select || typeof defaultExercises === 'undefined') return;
+        var q = (pickerSearch && pickerSearch.value || '').trim();
+        var current = select.value;
+        var counts = {};
+        if (typeof workoutLogs !== 'undefined') {
+            Object.values(workoutLogs).forEach(function (day) {
+                (day || []).forEach(function (s) { counts[s.exerciseName] = (counts[s.exerciseName] || 0) + 1; });
+            });
+        }
+        var items = defaultExercises.filter(function (e) {
+            return pickerCat === '全て' || e.category === pickerCat;
+        }).slice().sort(function (a, b) {
+            return (!!b.fav - !!a.fav) || ((counts[b.name] || 0) - (counts[a.name] || 0));
+        });
+        listEl.innerHTML = '';
+        var shown = 0;
+        var lastByEx = (typeof computeCategoryStats === 'function') ? computeCategoryStats().lastByEx : {};
+        items.forEach(function (e) {
+            var label = e.name + ' (' + e.category + ')';
+            if (q && e.name.indexOf(q) < 0 && label.indexOf(q) < 0) return;
+            shown++;
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'exercise-row';
+            var nameSpan = document.createElement('span');
+            nameSpan.textContent = label;
+            nameSpan.style.cssText = 'font-size:0.98rem;' +
+                (e.name === current ? 'font-weight:bold; color:var(--accent);' : '');
+            b.appendChild(nameSpan);
+            var ld = lastByEx[e.name];
+            if (ld && typeof daysBetweenStr === 'function' && typeof getRealTodayStr === 'function') {
+                var dd = daysBetweenStr(ld, getRealTodayStr());
+                var ls = document.createElement('span');
+                ls.textContent = dd === 0 ? '今日実施' : dd === 1 ? '昨日' : dd + '日前';
+                ls.style.cssText = 'font-size:0.72rem; color:var(--text-sub); margin-left:8px;';
+                b.appendChild(ls);
+            }
+            if (e.name === current) {
+                var chk = document.createElement('span');
+                chk.textContent = '✓';
+                chk.style.color = 'var(--accent)';
+                b.appendChild(chk);
+            }
+            b.onclick = function () { selectExerciseFromPicker(e.name); };
+            listEl.appendChild(b);
+        });
+        if (!shown) {
+            var div = document.createElement('div');
+            div.style.cssText = 'color:var(--text-sub); text-align:center; padding:14px; font-size:0.88rem;';
+            div.textContent = '該当する種目がありません';
+            listEl.appendChild(div);
+        }
+    }
+    if (cat) {
+        cat.addEventListener('click', function (e) {
+            if (!isIos()) return;
+            var btn = e.target.closest ? e.target.closest('.cat-btn') : null;
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            pickerCat = btn.textContent.trim();
+            syncCatActive();
+            renderPickerTemp();
+        }, true);
+    }
+    if (typeof renderExercisePickerList === 'function') {
+        var prevRenderPicker = renderExercisePickerList;
+        renderExercisePickerList = function () {
+            if (isIos()) { renderPickerTemp(); return; }
+            return prevRenderPicker.apply(this, arguments);
+        };
+    }
+    if (typeof openExercisePicker === 'function') {
+        var prevOpenPicker = openExercisePicker;
+        openExercisePicker = function () {
+            if (isIos()) { pickerCat = '全て'; syncCatActive(); }
+            return prevOpenPicker.apply(this, arguments);
+        };
+    }
+    if (typeof selectExerciseFromPicker === 'function') {
+        var prevSelectPicker = selectExerciseFromPicker;
+        selectExerciseFromPicker = function (name) {
+            var select = document.getElementById('exerciseSelect');
+            var exists = select && Array.from(select.options).some(function (o) { return o.value === name; });
+            if (!exists && prevFilterWorkoutCat) {
+                /* 他テーマで絞り込んだ選択肢のままなら全件に戻してから選ぶ */
+                prevFilterWorkoutCat('全て');
+            }
+            return prevSelectPicker.apply(this, arguments);
+        };
+    }
+
+    /* --- セット行: ⋯ボタン/タップ/左スワイプ/長押しで編集・削除を開く --- */
+    var list = document.getElementById('todaySetsList');
+    function decorateSetRows() {
+        if (!list) return;
+        list.querySelectorAll('.set-item-card').forEach(function (row) {
+            row.removeAttribute('tabindex');
+            row.removeAttribute('role');
+            row.removeAttribute('aria-label');
+            var menu = row.querySelector('.focus-set-menu-btn');
+            if (!menu) {
+                menu = document.createElement('button');
+                menu.type = 'button';
+                menu.className = 'focus-set-menu-btn';
+                menu.textContent = '⋯';
+                menu.setAttribute('aria-label', '編集・削除を表示');
+                row.appendChild(menu);
+            }
+            menu.setAttribute('aria-expanded',
+                row.classList.contains('focus-revealed') ? 'true' : 'false');
+        });
+    }
+    function toggleRow(row, force) {
+        var willOpen = (typeof force === 'boolean') ? force : !row.classList.contains('focus-revealed');
+        list.querySelectorAll('.set-item-card.focus-revealed').forEach(function (r) {
+            if (r !== row) {
+                r.classList.remove('focus-revealed');
+                var m = r.querySelector('.focus-set-menu-btn');
+                if (m) m.setAttribute('aria-expanded', 'false');
+            }
+        });
+        row.classList.toggle('focus-revealed', willOpen);
+        var menu = row.querySelector('.focus-set-menu-btn');
+        if (menu) menu.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+    if (list) {
+        var suppressClick = false, startX = 0, startY = 0, pressTimer = null, pressRow = null;
+        list.addEventListener('click', function (e) {
+            if (!isIos() || suppressClick) return;
+            if (e.target.closest('.set-item-actions')) return;
+            var row = e.target.closest('.set-item-card');
+            if (row) toggleRow(row);
+        });
+        list.addEventListener('touchstart', function (e) {
+            if (!isIos() || !e.touches[0]) return;
+            startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+            pressRow = e.target.closest ? e.target.closest('.set-item-card') : null;
+            clearTimeout(pressTimer);
+            if (pressRow && !e.target.closest('.set-item-actions') &&
+                !e.target.closest('.focus-set-menu-btn')) {
+                pressTimer = setTimeout(function () {
+                    toggleRow(pressRow, true);
+                    suppressClick = true;
+                    setTimeout(function () { suppressClick = false; }, 350);
+                }, 450);
+            }
+        }, { passive: true });
+        list.addEventListener('touchmove', function (e) {
+            if (!e.touches[0]) return;
+            if (Math.abs(e.touches[0].clientX - startX) > 10 ||
+                Math.abs(e.touches[0].clientY - startY) > 10) clearTimeout(pressTimer);
+        }, { passive: true });
+        list.addEventListener('touchend', function (e) {
+            clearTimeout(pressTimer);
+            if (!isIos() || !e.changedTouches[0] || !pressRow) return;
+            var dx = e.changedTouches[0].clientX - startX;
+            var dy = e.changedTouches[0].clientY - startY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5 &&
+                !e.target.closest('.set-item-actions')) {
+                toggleRow(pressRow, dx < 0);
+                suppressClick = true;
+                setTimeout(function () { suppressClick = false; }, 350);
+            }
+        }, { passive: true });
+        if (window.MutationObserver) {
+            new MutationObserver(scheduleLabels).observe(list, { childList: true });
+        }
+    }
+
+    if (window.MutationObserver) {
+        new MutationObserver(function () { sync(); scheduleLabels(); })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        var suggestEl = document.getElementById('suggestRow');
+        if (suggestEl) new MutationObserver(scheduleLabels)
+            .observe(suggestEl, { childList: true, subtree: true });
+        var rpeBtnEl = document.getElementById('rpeToggleBtn');
+        if (rpeBtnEl) new MutationObserver(scheduleLabels)
+            .observe(rpeBtnEl, { childList: true, characterData: true, subtree: true });
+        var timerCur = document.getElementById('timerCurrentLabel');
+        if (timerCur) new MutationObserver(scheduleLabels)
+            .observe(timerCur, { childList: true, characterData: true, subtree: true });
+        if (setLabel) new MutationObserver(scheduleLabels)
+            .observe(setLabel, { childList: true, characterData: true, subtree: true });
+        var badgeEl = document.getElementById('todayTotalSetsBadge');
+        if (badgeEl) new MutationObserver(scheduleLabels)
+            .observe(badgeEl, { childList: true, characterData: true, subtree: true });
+    }
+    sync();
+    syncTimerExpanded();
+    scheduleLabels();
+})();
     </script>
 </body>
 </html>
